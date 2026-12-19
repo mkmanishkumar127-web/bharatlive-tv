@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BharatLive TV — webOS &amp; Mobile</title>
+  <title>BharatLive TV</title>
+  <meta name="theme-color" content="#080c15" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BharatLive TV" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="largeIcon.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -178,6 +185,63 @@
     p.muted { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
     .form-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -4px; }
     .fg { -webkit-flex: 1 1 140px; flex: 1 1 140px; padding: 4px; }
+
+    /* === AUTO TV vs MOBILE APP UI MODES === */
+    .mode-badge {
+      font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 12px;
+      background: #1e293b; color: #38bdf8; border: 1px solid #334155; margin-left: 8px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .bottom-nav { display: none; }
+
+    /* TV 10-foot UI Mode (auto-applied on webOS / Android TV / large screens) */
+    body.ui-tv { font-size: 16px; }
+    body.ui-tv .header { padding: 12px 22px; }
+    body.ui-tv .brand-title { font-size: 22px; }
+    body.ui-tv .tab-btn { font-size: 15px; padding: 10px 18px; }
+    body.ui-tv .container { max-width: 100%; padding: 14px 20px; }
+    body.ui-tv .col-main { -webkit-flex: 1 1 66%; flex: 1 1 66%; }
+    body.ui-tv .col-side { -webkit-flex: 1 1 32%; flex: 1 1 32%; }
+    body.ui-tv .ch-list { max-height: 540px; }
+    body.ui-tv .ch-row { padding: 11px 12px; border-width: 2px; border-radius: 10px; }
+    body.ui-tv .ch-name { font-size: 15px; }
+    body.ui-tv .ch-meta { font-size: 12px; }
+    body.ui-tv button:focus, body.ui-tv .ch-row:focus, body.ui-tv select:focus, body.ui-tv input:focus {
+      outline: 4px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    body.ui-tv .ch-row:focus { background: #0c2c48; border-color: #38bdf8; }
+    .dpad-focus { outline: 4px solid #38bdf8 !important; outline-offset: 2px !important; }
+
+    /* Mobile App UI Mode (auto-applied on phones / narrow screens) */
+    body.ui-mobile { padding-bottom: 66px; }
+    body.ui-mobile .header { padding: 8px 12px; }
+    body.ui-mobile .header .nav { display: none; }
+    body.ui-mobile .container { padding: 8px; }
+    body.ui-mobile .col-main, body.ui-mobile .col-side, body.ui-mobile .col-half {
+      -webkit-flex: 1 1 100%; flex: 1 1 100%; min-width: 100%; padding: 0;
+    }
+    body.ui-mobile .panel { border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    body.ui-mobile .ctrl-group { width: 100%; margin-top: 8px; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+    body.ui-mobile .ctrl-group button { -webkit-flex: 1 1 22%; flex: 1 1 22%; text-align: center; padding: 9px 6px; font-size: 12px; }
+    body.ui-mobile .ch-list { max-height: 360px; }
+    body.ui-mobile .ch-row { padding: 10px; }
+    body.ui-mobile .bottom-nav {
+      display: -webkit-flex; display: flex;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 90;
+      background: #020617; border-top: 1px solid #1e293b;
+      -webkit-align-items: center; align-items: center; -webkit-justify-content: space-around; justify-content: space-around;
+    }
+    body.ui-mobile .bnav-btn {
+      -webkit-flex: 1; flex: 1; height: 100%; background: transparent; border-radius: 0;
+      color: #94a3b8; font-size: 11px; font-weight: bold;
+      display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+      -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+      padding: 4px 2px;
+    }
+    body.ui-mobile .bnav-btn .bico { font-size: 16px; line-height: 18px; margin-bottom: 2px; }
+    body.ui-mobile .bnav-btn.active { color: #38bdf8; border-top: 2px solid #38bdf8; background: rgba(2,132,199,0.1); }
+    body.ui-mobile .toast { bottom: 72px; }
   </style>
 </head>
 <body>
@@ -188,8 +252,9 @@
       <div class="brand-icon">TV</div>
       <div>
         <div class="brand-title">BharatLive TV</div>
-        <div class="brand-sub">India FTA &bull; NU webOS &amp; Mobile</div>
+        <div class="brand-sub">India FTA &bull; Auto TV/Mobile UI</div>
       </div>
+      <button id="uiModeToggle" class="mode-badge" title="Switch TV / Mobile UI">Auto</button>
     </div>
     <div class="nav">
       <button class="tab-btn active" data-tab="live">Live TV</button>
@@ -505,6 +570,13 @@ ares-launch --device tv com.bharatlive.tv</pre>
     </div>
   </div>
 
+  <div class="bottom-nav" id="bottomNav">
+    <button class="bnav-btn active" data-tab="live"><span class="bico">&#9654;</span><span>Live TV</span></button>
+    <button class="bnav-btn" data-tab="playlists"><span class="bico">&#9776;</span><span>Playlists</span></button>
+    <button class="bnav-btn" data-tab="satellite"><span class="bico">&#9678;</span><span>Dish &amp; TP</span></button>
+    <button class="bnav-btn" data-tab="webos"><span class="bico">&#9881;</span><span>Setup</span></button>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -629,18 +701,53 @@ ares-launch --device tv com.bharatlive.tv</pre>
         document.body.removeChild(ta);
       }
 
+      var KEY_UIMODE = 'bltv_uimode_v1';
+      state.uiMode = safeGet(KEY_UIMODE, 'auto');
+
+      function detectDeviceMode() {
+        var ua = (navigator.userAgent || '').toLowerCase();
+        var isTvUa = ua.indexOf('webos') >= 0 || ua.indexOf('netcast') >= 0 || ua.indexOf('smarttv') >= 0 ||
+          ua.indexOf('smart-tv') >= 0 || ua.indexOf('googletv') >= 0 || ua.indexOf('android tv') >= 0 ||
+          ua.indexOf('aft') >= 0 || ua.indexOf('tizen') >= 0 || ua.indexOf('bravia') >= 0;
+        var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+        if (isTvUa || w >= 900) return 'tv';
+        return 'mobile';
+      }
+
+      function applyUiMode() {
+        var mode = state.uiMode === 'auto' ? detectDeviceMode() : state.uiMode;
+        removeClass(document.body, 'ui-tv');
+        removeClass(document.body, 'ui-mobile');
+        addClass(document.body, mode === 'tv' ? 'ui-tv' : 'ui-mobile');
+        var badge = $('uiModeToggle');
+        if (badge) {
+          badge.textContent = (state.uiMode === 'auto' ? 'AUTO: ' : '') + (mode === 'tv' ? 'TV UI' : 'MOBILE UI');
+        }
+      }
+
+      if ($('uiModeToggle')) {
+        $('uiModeToggle').addEventListener('click', function () {
+          var next = state.uiMode === 'auto' ? 'tv' : (state.uiMode === 'tv' ? 'mobile' : 'auto');
+          state.uiMode = next;
+          safeSet(KEY_UIMODE, next);
+          applyUiMode();
+          toast(next === 'auto' ? 'UI Mode: Auto Detect' : ('UI Mode: ' + next.toUpperCase()));
+        });
+      }
+      window.addEventListener('resize', function () { if (state.uiMode === 'auto') applyUiMode(); });
+
       function switchTab(name) {
         state.activeTab = name;
         var panels = document.querySelectorAll('.tab-panel');
         for (var i = 0; i < panels.length; i++) addClass(panels[i], 'hidden');
         removeClass($('tab-' + name), 'hidden');
-        var btns = document.querySelectorAll('.tab-btn');
+        var btns = document.querySelectorAll('.tab-btn, .bnav-btn');
         for (var j = 0; j < btns.length; j++) {
           if (btns[j].getAttribute('data-tab') === name) addClass(btns[j], 'active');
           else removeClass(btns[j], 'active');
         }
       }
-      var tabBtns = document.querySelectorAll('.tab-btn');
+      var tabBtns = document.querySelectorAll('.tab-btn, .bnav-btn');
       for (var t = 0; t < tabBtns.length; t++) {
         (function (btn) {
           btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
@@ -1064,6 +1171,61 @@ ares-launch --device tv com.bharatlive.tv</pre>
         updateQBadge(state.hlsInstance);
       });
 
+      function getFocusableItems() {
+        var all = document.querySelectorAll('button, .ch-row, select, input[type="search"], input[type="text"], input[type="url"], input[type="number"], textarea');
+        var list = [];
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          if (el.disabled) continue;
+          if (el.offsetParent === null) continue;
+          list.push(el);
+        }
+        return list;
+      }
+
+      function moveDpadFocus(keyCode) {
+        var items = getFocusableItems();
+        if (!items.length) return;
+        var cur = document.activeElement;
+        var curIdx = -1;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i] === cur) { curIdx = i; break; }
+        }
+        if (curIdx === -1) {
+          items[0].focus();
+          return;
+        }
+        var cr = cur.getBoundingClientRect();
+        var cx = cr.left + cr.width / 2;
+        var cy = cr.top + cr.height / 2;
+        var best = null;
+        var bestScore = 1e12;
+        for (var j = 0; j < items.length; j++) {
+          if (items[j] === cur) continue;
+          var r = items[j].getBoundingClientRect();
+          var x = r.left + r.width / 2;
+          var y = r.top + r.height / 2;
+          var dx = x - cx;
+          var dy = y - cy;
+          var valid = false;
+          var dist = 0;
+          if (keyCode === 37 && dx < -8) { valid = true; dist = Math.abs(dx) + Math.abs(dy) * 2.2; }      // Left
+          else if (keyCode === 39 && dx > 8) { valid = true; dist = Math.abs(dx) + Math.abs(dy) * 2.2; }  // Right
+          else if (keyCode === 38 && dy < -8) { valid = true; dist = Math.abs(dy) + Math.abs(dx) * 2.2; } // Up
+          else if (keyCode === 40 && dy > 8) { valid = true; dist = Math.abs(dy) + Math.abs(dx) * 2.2; }  // Down
+          if (valid && dist < bestScore) {
+            bestScore = dist;
+            best = items[j];
+          }
+        }
+        if (best) {
+          best.focus();
+          if (best.scrollIntoView) {
+            try { best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { best.scrollIntoView(false); }
+          }
+        }
+      }
+
       // Remote / Keyboard shortcuts
       var digitBuf = '';
       var digitTimer = null;
@@ -1078,6 +1240,16 @@ ares-launch --device tv com.bharatlive.tv</pre>
         else if (k === 'm' || k === 'M') { video.muted = !video.muted; $('muteBtn').textContent = video.muted ? 'Unmute' : 'Mute'; }
         else if (k === 'f' || k === 'F') { $('fsBtn').click(); }
         else if (k === 'g' || k === 'G') { $('miniGuideBtn').click(); }
+        else if (c === 461 || c === 27) {
+          // webOS Back / ESC: close mini-guide drawer if open
+          var mg = $('miniGuideDrawer');
+          if (mg && !hasClass(mg, 'hidden')) { e.preventDefault(); addClass(mg, 'hidden'); }
+        }
+        else if (c === 37 || c === 38 || c === 39 || c === 40) {
+          // True D-Pad Spatial Navigation (no cursor needed on TV remote!)
+          e.preventDefault();
+          moveDpadFocus(c);
+        }
         else if (c >= 48 && c <= 57) {
           digitBuf = (digitBuf + String(c - 48)).slice(-3);
           var osd = $('digitJumpOsd');
@@ -1409,6 +1581,7 @@ ares-launch --device tv com.bharatlive.tv</pre>
       }
 
       // Init
+      applyUiMode();
       renderCats();
       renderChannels();
       updateCalc();
