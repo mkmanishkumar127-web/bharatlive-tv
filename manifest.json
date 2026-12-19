@@ -1,0 +1,22 @@
+{
+  "name": "BharatLive TV",
+  "short_name": "BharatLive",
+  "description": "Indian Live TV & Satellite Dish Hub for TV and Mobile",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080c15",
+  "theme_color": "#080c15",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "80x80",
+      "type": "image/png"
+    },
+    {
+      "src": "largeIcon.png",
+      "sizes": "130x130",
+      "type": "image/png"
+    }
+  ]
+}
