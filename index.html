@@ -3,471 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BharatLive TV — Indian Live TV &amp; Satellite Hub</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <title>BharatLive TV — webOS &amp; Mobile</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    :root { color-scheme: dark; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
       background: #080c15;
       color: #f1f5f9;
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100%;
+      line-height: 1.4;
     }
-    /* High-visibility focus ring for TV remote / D-pad navigation */
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: #f1f5f9;
+    }
+    button { cursor: pointer; border: none; background: #1e293b; border-radius: 8px; padding: 8px 12px; }
+    button:hover { background: #334155; }
+    button:focus, input:focus, select:focus, textarea:focus, .ch-row:focus {
       outline: 3px solid #38bdf8;
       outline-offset: 2px;
-      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.25);
     }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #0f172a; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    .nav-pill-active {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    input, select, textarea {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
     }
-    .channel-active {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(37, 99, 235, 0.12));
-      border-color: #38bdf8 !important;
+    .header {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 14px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
     }
-    .toast-anim {
-      animation: fadeSlide 0.22s ease-out;
+    .brand { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #0284c7; border-top: 4px solid #f97316;
+      text-align: center; line-height: 28px; font-weight: bold; font-size: 14px;
+      margin-right: 10px; color: #fff;
     }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .brand-title { font-size: 17px; font-weight: bold; color: #fff; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .nav { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 4px; }
+    .tab-btn {
+      background: transparent; color: #cbd5e1; font-weight: bold;
+      padding: 8px 12px; margin-left: 4px; border-radius: 8px; font-size: 13px;
     }
+    .tab-btn.active { background: #0284c7; color: #fff; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
+    .hidden { display: none !important; }
+    .panel {
+      background: #0f172a; border: 1px solid #1e293b;
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .row { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
+    .col-main { -webkit-flex: 1 1 62%; flex: 1 1 62%; min-width: 280px; padding: 0 6px; }
+    .col-side { -webkit-flex: 1 1 35%; flex: 1 1 35%; min-width: 260px; padding: 0 6px; }
+    .col-half { -webkit-flex: 1 1 48%; flex: 1 1 48%; min-width: 260px; padding: 0 6px; }
+    .player-shell {
+      position: relative; background: #000; border: 1px solid #1e293b;
+      border-radius: 12px; overflow: hidden; padding-top: 56.25%; height: 0;
+    }
+    .player-shell video {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000;
+    }
+    .overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
+      display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between;
+      pointer-events: none;
+    }
+    .badge-live {
+      background: #e11d48; color: #fff; font-size: 11px; font-weight: bold;
+      padding: 3px 8px; border-radius: 12px; margin-right: 6px; display: inline-block;
+    }
+    .badge-q {
+      background: rgba(15,23,42,0.85); color: #e2e8f0; border: 1px solid #475569;
+      font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; display: inline-block;
+    }
+    .btn-guide { pointer-events: auto; background: rgba(15,23,42,0.9); border: 1px solid #475569; color: #fff; font-size: 11px; padding: 4px 10px; }
+    .overlay-center {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 15;
+      background: rgba(2,6,23,0.9); color: #f8fafc;
+      display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+      -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+      padding: 16px; text-align: center;
+    }
+    .osd-box {
+      position: absolute; bottom: 48px; left: 12px; z-index: 20;
+      background: rgba(2,6,23,0.92); border: 1px solid #475569;
+      border-radius: 10px; padding: 8px 12px; pointer-events: none;
+    }
+    .digit-osd {
+      position: absolute; top: 46px; right: 12px; z-index: 25;
+      background: rgba(2,6,23,0.95); border: 2px solid #38bdf8;
+      border-radius: 10px; padding: 6px 12px; font-size: 18px; font-weight: bold; color: #38bdf8;
+    }
+    .mini-guide {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 250px; z-index: 30;
+      background: rgba(2,6,23,0.96); border-left: 1px solid #334155;
+      display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    }
+    .mini-guide-head {
+      padding: 8px 10px; border-bottom: 1px solid #1e293b;
+      display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center;
+      font-size: 12px; font-weight: bold;
+    }
+    .mini-guide-list { -webkit-flex: 1; flex: 1; overflow-y: auto; padding: 6px; }
+    .mg-btn { display: block; width: 100%; text-align: left; background: transparent; color: #e2e8f0; padding: 6px 8px; margin-bottom: 4px; font-size: 12px; border-radius: 6px; }
+    .mg-btn.active { background: #0284c7; color: #fff; font-weight: bold; }
+    .controls-bar { margin-top: 10px; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center; }
+    .btn-primary { background: #0284c7; color: #fff; font-weight: bold; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-green { background: #065f46; color: #d1fae5; border: 1px solid #10b981; font-weight: bold; }
+    .btn-red { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+    .ctrl-group button { margin: 2px 3px 2px 0; font-size: 12px; padding: 7px 10px; }
+    .lang-bar { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: center; align-items: center; }
+    .lang-item { margin: 3px 10px 3px 0; font-size: 12px; color: #94a3b8; }
+    .lang-item select { width: auto; min-width: 110px; padding: 5px 8px; margin-left: 4px; font-size: 12px; }
+    .ch-list { max-height: 460px; overflow-y: auto; margin-top: 8px; }
+    .ch-row {
+      display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+      padding: 8px; margin-bottom: 6px; border-radius: 8px;
+      background: #020617; border: 1px solid #1e293b; cursor: pointer;
+    }
+    .ch-row.active { background: #0c2c48; border-color: #38bdf8; }
+    .ch-row.offline { opacity: 0.6; }
+    .ch-num {
+      width: 34px; height: 34px; border-radius: 6px; background: #1e293b;
+      color: #38bdf8; font-weight: bold; font-size: 11px; text-align: center;
+      line-height: 34px; margin-right: 10px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    }
+    .ch-logo {
+      width: 34px; height: 34px; border-radius: 6px; background: #0f172a;
+      object-fit: contain; margin-right: 10px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    }
+    .ch-info { -webkit-flex: 1; flex: 1; min-width: 0; }
+    .ch-name { font-size: 13px; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-meta { font-size: 11px; color: #94a3b8; }
+    .cat-pills { overflow-x: auto; white-space: nowrap; padding: 6px 0; }
+    .cat-pill { display: inline-block; padding: 4px 10px; margin-right: 5px; border-radius: 14px; font-size: 11px; font-weight: bold; background: #020617; border: 1px solid #334155; color: #cbd5e1; }
+    .cat-pill.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .fav-btn { background: transparent; color: #64748b; font-size: 16px; padding: 4px 6px; }
+    .fav-btn.is-fav { color: #fbbf24; }
+    .recent-bar { font-size: 11px; color: #94a3b8; margin-top: 6px; }
+    .recent-btn { font-size: 11px; padding: 4px 8px; margin: 2px 4px 2px 0; border-radius: 12px; background: #020617; border: 1px solid #334155; }
+    .kpi-row { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 10px; }
+    .kpi-box { -webkit-flex: 1 1 30%; flex: 1 1 30%; min-width: 90px; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center; margin: 3px; }
+    .kpi-label { font-size: 11px; color: #94a3b8; }
+    .kpi-val { font-size: 20px; font-weight: bold; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; border: 1px solid #1e293b; border-radius: 8px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
+    th { background: #020617; color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+    .pol-v { color: #6ee7b7; font-weight: bold; }
+    .pol-h { color: #fcd34d; font-weight: bold; }
+    .note-box { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+      background: #1e293b; border: 1px solid #38bdf8; color: #fff; padding: 8px 16px;
+      border-radius: 10px; font-size: 13px; font-weight: bold; z-index: 999;
+    }
+    .js-err { background: #7f1d1d; color: #fecaca; padding: 10px; font-size: 12px; text-align: center; }
+    pre { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 11px; color: #6ee7b7; margin: 8px 0; }
+    h2 { font-size: 16px; margin-bottom: 6px; color: #fff; }
+    p.muted { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+    .form-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -4px; }
+    .fg { -webkit-flex: 1 1 140px; flex: 1 1 140px; padding: 4px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Header / TV-Friendly Top Navigation -->
-  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-sky-500 to-emerald-500 flex items-center justify-center shadow-lg">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M17 2l-5 5-5-5" />
-            <path d="M10 11l5 3-5 3v-6z" fill="currentColor" stroke="none" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none text-white">BharatLive TV</h1>
-          <p class="text-[11px] text-slate-400 leading-tight mt-0.5">India FTA • webOS &amp; Mobile</p>
-        </div>
-      </div>
+<body>
+  <div id="jsErrorBanner" class="js-err hidden"></div>
 
-      <nav id="mainNav" class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5 sm:pb-0" aria-label="Main navigation">
-        <button data-tab="live" class="tab-btn nav-pill-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
-          Live TV
-        </button>
-        <button data-tab="playlists" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 whitespace-nowrap transition">
-          Playlists
-        </button>
-        <button data-tab="satellite" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 whitespace-nowrap transition">
-          Satellite &amp; TP
-        </button>
-        <button data-tab="webos" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 whitespace-nowrap transition">
-          webOS Setup
-        </button>
-      </nav>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">TV</div>
+      <div>
+        <div class="brand-title">BharatLive TV</div>
+        <div class="brand-sub">India FTA &bull; NU webOS &amp; Mobile</div>
+      </div>
     </div>
-  </header>
+    <div class="nav">
+      <button class="tab-btn active" data-tab="live">Live TV</button>
+      <button class="tab-btn" data-tab="playlists">Playlists</button>
+      <button class="tab-btn" data-tab="satellite">Satellite &amp; TP</button>
+      <button class="tab-btn" data-tab="webos">webOS Setup</button>
+    </div>
+  </div>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5">
+  <div class="container">
     <!-- TAB 1: LIVE TV -->
-    <section id="tab-live" class="tab-panel">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Player Column -->
-        <div class="lg:col-span-8 flex flex-col gap-3">
-          <div id="playerShell" class="relative bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl aspect-video">
-            <video id="videoPlayer" class="w-full h-full object-contain bg-black" playsinline controls></video>
-
-            <!-- Loading overlay -->
-            <div id="playerLoader" class="hidden absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-2 pointer-events-none">
-              <div class="w-10 h-10 rounded-full border-4 border-sky-400/30 border-t-sky-400 animate-spin"></div>
-              <p class="text-xs sm:text-sm font-medium text-sky-200">Connecting to live stream…</p>
-            </div>
-
-            <!-- Error overlay -->
-            <div id="playerError" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-5 text-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.2 16c-.77 1.33.19 3 1.73 3z" />
-                </svg>
-              </div>
+    <div id="tab-live" class="tab-panel">
+      <div class="row">
+        <div class="col-main">
+          <div id="playerShell" class="player-shell">
+            <video id="videoPlayer" playsinline controls></video>
+            <div class="overlay-top">
               <div>
-                <p id="playerErrorTitle" class="text-sm sm:text-base font-bold text-white">Stream unavailable right now</p>
-                <p id="playerErrorMsg" class="text-xs text-slate-400 mt-1 max-w-md">Public HLS streams can occasionally be offline, geo-restricted, or blocked by browser policies. Try another channel or reload.</p>
+                <span class="badge-live">LIVE</span>
+                <span id="streamQualityBadge" class="badge-q">1080p</span>
               </div>
-              <div class="flex items-center gap-2 flex-wrap justify-center">
-                <button id="retryStreamBtn" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-semibold text-white transition">Retry</button>
-                <button id="nextOnErrBtn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">Next Channel</button>
+              <button id="miniGuideBtn" class="btn-guide">&#9776; Guide</button>
+            </div>
+            <div id="digitJumpOsd" class="digit-osd hidden">CH --</div>
+            <div id="channelOsd" class="osd-box hidden">
+              <div style="font-weight:bold;color:#fff;font-size:13px;" id="osdChTitle">CH 01 - Aaj Tak HD</div>
+              <div style="font-size:11px;color:#94a3b8;" id="osdChMeta">News &bull; 1080p</div>
+            </div>
+            <div id="playerLoader" class="overlay-center hidden">
+              <div style="font-size:14px;font-weight:bold;color:#38bdf8;">Connecting to live stream...</div>
+            </div>
+            <div id="playerError" class="overlay-center hidden">
+              <div id="playerErrorTitle" style="font-size:15px;font-weight:bold;color:#fbbf24;margin-bottom:6px;">Stream unavailable</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Public streams can go offline or be blocked. Try Retry or Next Channel.</div>
+              <div>
+                <button id="retryStreamBtn" class="btn-primary">Retry</button>
+                <button id="nextOnErrBtn" style="margin-left:6px;">Next Channel</button>
               </div>
             </div>
-
-            <!-- Live status badge -->
-            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
-              <div class="flex items-center gap-2">
-                <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600/90 text-white shadow">
-                  <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> LIVE
-                </span>
-                <span id="streamQualityBadge" class="px-2 py-1 rounded-full text-[11px] font-semibold bg-slate-900/80 text-slate-200 border border-slate-700/70">1080p</span>
+            <div id="miniGuideDrawer" class="mini-guide hidden">
+              <div class="mini-guide-head">
+                <span>Quick Guide</span>
+                <button id="closeMiniGuideBtn" style="padding:2px 8px;">X</button>
               </div>
-              <button id="miniGuideBtn" class="pointer-events-auto px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-sky-600 border border-slate-700 text-[11px] font-semibold text-white shadow transition">☰ Guide</button>
-            </div>
-
-            <!-- Number-pad jump OSD -->
-            <div id="digitJumpOsd" class="hidden absolute top-12 right-3 z-20 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-sky-400 text-lg font-extrabold tracking-widest text-sky-300 shadow-xl">CH --</div>
-
-            <!-- Temporary Channel Change OSD -->
-            <div id="channelOsd" class="hidden absolute bottom-14 left-3 right-3 sm:right-auto sm:min-w-[260px] z-20 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 shadow-xl pointer-events-none">
-              <div class="flex items-center gap-2">
-                <span id="osdChNum" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300">01</span>
-                <span id="osdChName" class="text-sm font-bold text-white truncate">Channel</span>
-              </div>
-              <p id="osdChMeta" class="text-[11px] text-slate-400 mt-0.5">News • 1080p</p>
-            </div>
-
-            <!-- Slide-over Mini-Guide Drawer inside Player -->
-            <div id="miniGuideDrawer" class="hidden absolute inset-y-0 right-0 w-64 sm:w-72 bg-slate-950/95 backdrop-blur border-l border-slate-700/80 z-30 flex flex-col">
-              <div class="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
-                <span class="text-xs font-bold text-white uppercase tracking-wide">Quick Guide</span>
-                <button id="closeMiniGuideBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">✕</button>
-              </div>
-              <div id="miniGuideList" class="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1"></div>
+              <div id="miniGuideList" class="mini-guide-list"></div>
             </div>
           </div>
 
-          <!-- Now Playing & TV Remote Controls Bar -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span id="nowChNum" class="text-xs font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">CH 01</span>
-                <h2 id="nowChName" class="text-base sm:text-lg font-bold text-white truncate">Aaj Tak HD</h2>
+          <div class="panel">
+            <div class="controls-bar">
+              <div>
+                <span id="nowChNum" style="font-size:11px;font-weight:bold;color:#38bdf8;margin-right:6px;">CH 01</span>
+                <strong id="nowChName" style="font-size:16px;color:#fff;">Aaj Tak HD</strong>
+                <div id="nowChMeta" style="font-size:11px;color:#94a3b8;margin-top:2px;">News &bull; Source: iptv-org India</div>
               </div>
-              <p id="nowChMeta" class="text-xs text-slate-400 mt-1 truncate">News • Source: iptv-org India</p>
+              <div class="ctrl-group">
+                <button id="prevChBtn">&laquo; Prev</button>
+                <button id="playPauseBtn" class="btn-primary">Play / Pause</button>
+                <button id="nextChBtn">Next &raquo;</button>
+                <button id="muteBtn">Mute</button>
+                <button id="favCurrentBtn">&#9734; Fav</button>
+                <button id="copyUrlBtn">Copy URL</button>
+                <button id="fsBtn">Full</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button id="prevChBtn" title="Previous Channel (PageUp / [)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">◀ Prev</button>
-              <button id="playPauseBtn" title="Play / Pause" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">Play / Pause</button>
-              <button id="nextChBtn" title="Next Channel (PageDown / ])" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Next ▶</button>
-              <button id="muteBtn" title="Mute (M)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Mute</button>
-              <button id="favCurrentBtn" title="Toggle Favorite" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">☆ Fav</button>
-              <button id="copyUrlBtn" title="Copy stream URL" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Copy URL</button>
-              <button id="fsBtn" title="Fullscreen (F)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">⛶ Full</button>
+
+            <div class="lang-bar" style="margin-top:10px;border-top:1px solid #1e293b;padding-top:8px;">
+              <div class="lang-item">Preferred:
+                <select id="prefLangSelect">
+                  <option value="hi">Hindi</option>
+                  <option value="en">English</option>
+                  <option value="auto">Default</option>
+                </select>
+              </div>
+              <div class="lang-item">Audio:
+                <select id="audioTrackSelect">
+                  <option value="-1">Default (1)</option>
+                </select>
+              </div>
+              <div class="lang-item">CC:
+                <select id="subtitleTrackSelect">
+                  <option value="-1">Off</option>
+                </select>
+              </div>
+              <div class="lang-item">Quality:
+                <select id="qualitySelect">
+                  <option value="-1">Auto</option>
+                </select>
+              </div>
             </div>
+            <div id="trackStatusNote" style="font-size:11px;color:#94a3b8;margin-top:4px;">Audio switches only when stream includes multiple language tracks.</div>
+            <div id="recentWrap" class="recent-bar hidden">Recent: <span id="recentList"></span></div>
           </div>
 
-          <!-- Audio & Subtitle Language Selector Bar -->
-          <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center gap-3 text-xs">
-            <div class="flex items-center gap-1.5">
-              <label for="prefLangSelect" class="text-slate-400 font-semibold whitespace-nowrap">Preferred:</label>
-              <select id="prefLangSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                <option value="hi">Hindi (Auto-prefer)</option>
-                <option value="en">English (Auto-prefer)</option>
-                <option value="auto">Stream Default</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <label for="audioTrackSelect" class="text-slate-400 font-semibold whitespace-nowrap">🔊 Audio:</label>
-              <select id="audioTrackSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white max-w-[180px]">
-                <option value="-1">Default (1 track)</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <label for="subtitleTrackSelect" class="text-slate-400 font-semibold whitespace-nowrap">CC:</label>
-              <select id="subtitleTrackSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white max-w-[160px]">
-                <option value="-1">Off</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <label for="qualitySelect" class="text-slate-400 font-semibold whitespace-nowrap">Quality:</label>
-              <select id="qualitySelect" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white max-w-[165px]">
-                <option value="-1">Auto</option>
-              </select>
-            </div>
-            <span id="trackStatusNote" class="text-[11px] text-slate-400 ml-auto">Switches only when stream includes multiple tracks</span>
-          </div>
-
-          <!-- Recent / Last Watched Strip -->
-          <div id="recentWrap" class="hidden bg-slate-900/60 border border-slate-800/80 rounded-2xl px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-thin">
-            <span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap shrink-0">Recent:</span>
-            <div id="recentList" class="flex items-center gap-1.5"></div>
-          </div>
-
-          <!-- Remote Key Hint Strip -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
-            <span>Remote: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">0-9</kbd> jump CH • <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">G</kbd> guide • <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">PgUp/PgDn</kbd> flip • <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">M</kbd> mute • <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">F</kbd> full</span>
-            <span id="totalChCount" class="text-slate-300 font-medium">12 channels</span>
+          <div style="font-size:11px;color:#94a3b8;padding:0 4px;">
+            Remote Keys: <strong>0-9</strong> jump CH &bull; <strong>G</strong> guide &bull; <strong>PgUp/PgDn</strong> flip &bull; <strong>M</strong> mute &bull; <strong>F</strong> full
           </div>
         </div>
 
-        <!-- Channel List Column -->
-        <aside class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col max-h-[600px]">
-          <div class="flex items-center gap-2 mb-1.5">
-            <input id="channelSearch" type="search" placeholder="Search Indian channels…" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500" />
-            <button id="syncIndiaBtn" title="Refresh full India channel list" class="px-2.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-[11px] font-semibold whitespace-nowrap shrink-0 transition">↻ Sync</button>
+        <div class="col-side">
+          <div class="panel">
+            <div style="display:-webkit-flex;display:flex;margin-bottom:6px;">
+              <input id="channelSearch" type="search" placeholder="Search Indian channels..." style="-webkit-flex:1;flex:1;margin-right:6px;" />
+              <button id="syncIndiaBtn" class="btn-green" style="white-space:nowrap;">Sync All</button>
+            </div>
+            <div id="autoSyncStatus" style="font-size:11px;color:#38bdf8;margin-bottom:4px;" class="hidden"></div>
+            <div id="categoryFilters" class="cat-pills"></div>
+            <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:4px;">
+              <label style="cursor:pointer;"><input id="hideOfflineToggle" type="checkbox" style="width:auto;margin-right:4px;" /> Hide offline</label>
+              <span id="totalChCount">12 channels</span>
+            </div>
+            <div id="channelList" class="ch-list"></div>
           </div>
-          <p id="autoSyncStatus" class="hidden text-[11px] text-sky-300 mb-2 px-0.5"></p>
-          <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-2 mb-1.5">
-            <!-- Populated dynamically -->
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-0.5">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-              <input id="hideOfflineToggle" type="checkbox" class="rounded bg-slate-950 border-slate-600 text-sky-500" />
-              <span>Hide offline streams</span>
-            </label>
-            <span id="offlineCountLabel"></span>
-          </div>
-          <div id="channelList" class="flex-1 overflow-y-auto scrollbar-thin space-y-1.5 pr-1">
-            <!-- Populated dynamically -->
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- TAB 2: PLAYLISTS (M3U) -->
-    <section id="tab-playlists" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Import M3U URL -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Load Public India M3U Playlist</h2>
-            <p class="text-xs text-slate-400 mt-1">Import free, publicly available Indian TV streams (M3U/M3U8). Only legal/FTA streams should be added.</p>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="m3uUrlInput" type="url" value="https://iptv-org.github.io/iptv/countries/in.m3u" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            <button id="loadM3uUrlBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-semibold text-white shrink-0 transition">Load URL</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="quickLoadIndiaBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-semibold transition">Quick Load iptv-org India</button>
-            <button id="exportM3uBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Export Current .m3u</button>
-            <button id="resetChannelsBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-semibold transition">Reset Starter List</button>
-          </div>
-          <p id="m3uStatus" class="text-xs text-slate-400"></p>
-        </div>
-
-        <!-- Add Single Channel -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Add Single Channel (.m3u8)</h2>
-            <p class="text-xs text-slate-400 mt-1">Apna legal HLS / IPTV stream URL directly add karein.</p>
-          </div>
-          <form id="addChannelForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="newChName" type="text" required placeholder="Channel name (e.g. DD National)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            <select id="newChCategory" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white">
-              <option value="News">News</option>
-              <option value="Entertainment">Entertainment</option>
-              <option value="Religious">Religious</option>
-              <option value="Music">Music</option>
-              <option value="Regional">Regional</option>
-              <option value="Custom">Custom</option>
-            </select>
-            <input id="newChQuality" type="text" value="HD" placeholder="Quality (e.g. 1080p)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            <input id="newChUrl" type="url" required placeholder="https://.../master.m3u8" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-semibold text-white transition">Add &amp; Save Channel</button>
-          </form>
         </div>
       </div>
+    </div>
 
-      <!-- Paste Raw M3U -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h2 class="text-base font-bold text-white">Paste Raw M3U / M3U8 Text</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Agar koi M3U URL browser mein direct load na ho, toh uska text yahan paste karke import karein.</p>
-          </div>
-          <button id="parseRawM3uBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white transition">Import Pasted M3U</button>
-        </div>
-        <textarea id="rawM3uInput" rows="5" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,My News Channel&#10;https://example.com/live/stream.m3u8" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200"></textarea>
-      </div>
-    </section>
-
-    <!-- TAB 3: SATELLITE & MANUAL FREQUENCY / TRANSPONDER MANAGER -->
-    <section id="tab-satellite" class="tab-panel hidden space-y-4">
-      <!-- Info Note -->
-      <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 text-xs text-amber-200 flex items-start gap-2.5">
-        <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
-        </svg>
-        <p><strong>NU webOS TV Tip:</strong> webOS third-party apps ko LNB/DVB-S2 tuner API nahi deta. Yahan se accurate <strong>Azimuth / Elevation / LNB Skew</strong> aur <strong>manual TP frequency</strong> copy karke seedha apne TV ke <strong>Settings → Channels → Programme Tuning</strong> mein enter karein.</p>
-      </div>
-
-      <!-- Dish Alignment Calculator -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h2 class="text-base font-bold text-white">Satellite Dish Alignment Calculator</h2>
-            <button id="useGpsBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600/30 text-xs font-semibold transition">Use My GPS</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">City Preset</label>
-              <select id="cityPreset" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white">
-                <option value="28.6139,77.2090">New Delhi (28.61°N, 77.21°E)</option>
-                <option value="19.0760,72.8777">Mumbai (19.08°N, 72.88°E)</option>
-                <option value="12.9716,77.5946">Bengaluru (12.97°N, 77.59°E)</option>
-                <option value="22.5726,88.3639">Kolkata (22.57°N, 88.36°E)</option>
-                <option value="13.0827,80.2707">Chennai (13.08°N, 80.27°E)</option>
-                <option value="17.3850,78.4867">Hyderabad (17.39°N, 78.49°E)</option>
-              </select>
+    <!-- TAB 2: PLAYLISTS -->
+    <div id="tab-playlists" class="tab-panel hidden">
+      <div class="row">
+        <div class="col-half">
+          <div class="panel">
+            <h2>Load Public India M3U Playlist</h2>
+            <p class="muted">Import free Indian live channels from iptv-org or any legal M3U URL.</p>
+            <div style="display:-webkit-flex;display:flex;margin-bottom:8px;">
+              <input id="m3uUrlInput" type="url" value="https://iptv-org.github.io/iptv/countries/in.m3u" style="-webkit-flex:1;flex:1;margin-right:6px;" />
+              <button id="loadM3uUrlBtn" class="btn-primary">Load</button>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Target Satellite</label>
-              <select id="satPreset" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white">
-                <option value="93.5">GSAT-15 / DD Free Dish (93.5°E)</option>
-                <option value="95.0">NSS-6 / SES-8 (95.0°E)</option>
-                <option value="83.0">INSAT-4A / GSAT-10 (83.0°E)</option>
-                <option value="88.0">ST-2 (88.0°E)</option>
-                <option value="91.5">MEASAT-3 (91.5°E)</option>
-              </select>
+              <button id="quickLoadIndiaBtn" class="btn-green" style="margin:2px;">Quick Load India</button>
+              <button id="exportM3uBtn" style="margin:2px;">Export .m3u</button>
+              <button id="resetChannelsBtn" class="btn-red" style="margin:2px;">Reset List</button>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Latitude (°N)</label>
-              <input id="calcLat" type="number" step="0.0001" value="28.6139" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Longitude (°E)</label>
-              <input id="calcLon" type="number" step="0.0001" value="77.2090" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Satellite Orbital Longitude (°E) — Manual override</label>
-              <input id="calcSatLon" type="number" step="0.1" value="93.5" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white" />
-            </div>
+            <div id="m3uStatus" style="font-size:12px;color:#94a3b8;margin-top:8px;"></div>
           </div>
+        </div>
+        <div class="col-half">
+          <div class="panel">
+            <h2>Add Single Channel (.m3u8)</h2>
+            <p class="muted">Add any legal direct HLS stream URL.</p>
+            <form id="addChannelForm">
+              <div class="form-grid">
+                <div class="fg"><input id="newChName" type="text" required placeholder="Channel Name" /></div>
+                <div class="fg">
+                  <select id="newChCategory">
+                    <option value="News">News</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Religious">Religious</option>
+                    <option value="Music">Music</option>
+                    <option value="Regional">Regional</option>
+                    <option value="Custom">Custom</option>
+                  </select>
+                </div>
+                <div class="fg"><input id="newChQuality" type="text" value="HD" placeholder="Quality (HD)" /></div>
+                <div class="fg"><input id="newChUrl" type="url" required placeholder="https://.../master.m3u8" /></div>
+              </div>
+              <button type="submit" class="btn-primary" style="margin-top:6px;width:100%;">Add &amp; Save Channel</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:6px;">
+          <h2>Paste Raw M3U / M3U8 Text</h2>
+          <button id="parseRawM3uBtn" class="btn-primary">Import Pasted M3U</button>
+        </div>
+        <textarea id="rawM3uInput" rows="5" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,My Channel&#10;https://example.com/live.m3u8"></textarea>
+      </div>
+    </div>
 
-          <div class="grid grid-cols-3 gap-2.5 pt-1">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <p class="text-[11px] text-slate-400">Azimuth (True)</p>
-              <p id="resAzimuth" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">149.0°</p>
+    <!-- TAB 3: SATELLITE & TP -->
+    <div id="tab-satellite" class="tab-panel hidden">
+      <div class="note-box">
+        <strong>NU webOS TV Tip:</strong> webOS keeps LNB/DVB-S2 hardware tuning inside TV Settings. Copy any TP frequency and dish angle below, then enter it inside <strong>Settings &rarr; Channels &rarr; Programme Tuning &rarr; Manual Tuning</strong>.
+      </div>
+      <div class="row">
+        <div class="col-main">
+          <div class="panel">
+            <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:8px;">
+              <h2>Dish Alignment Calculator</h2>
+              <button id="useGpsBtn" class="btn-primary">Use GPS</button>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <p class="text-[11px] text-slate-400">Elevation</p>
-              <p id="resElevation" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">52.2°</p>
+            <div class="form-grid">
+              <div class="fg">
+                <label style="font-size:11px;color:#94a3b8;">City Preset</label>
+                <select id="cityPreset">
+                  <option value="28.6139,77.2090">New Delhi</option>
+                  <option value="19.0760,72.8777">Mumbai</option>
+                  <option value="12.9716,77.5946">Bengaluru</option>
+                  <option value="22.5726,88.3639">Kolkata</option>
+                  <option value="13.0827,80.2707">Chennai</option>
+                  <option value="17.3850,78.4867">Hyderabad</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label style="font-size:11px;color:#94a3b8;">Satellite</label>
+                <select id="satPreset">
+                  <option value="93.5">GSAT-15 / DD Free Dish (93.5E)</option>
+                  <option value="95.0">NSS-6 / SES-8 (95.0E)</option>
+                  <option value="83.0">INSAT-4A / GSAT-10 (83.0E)</option>
+                  <option value="88.0">ST-2 (88.0E)</option>
+                  <option value="91.5">MEASAT-3 (91.5E)</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label style="font-size:11px;color:#94a3b8;">Latitude</label>
+                <input id="calcLat" type="number" step="0.0001" value="28.6139" />
+              </div>
+              <div class="fg">
+                <label style="font-size:11px;color:#94a3b8;">Longitude</label>
+                <input id="calcLon" type="number" step="0.0001" value="77.2090" />
+              </div>
+              <div class="fg">
+                <label style="font-size:11px;color:#94a3b8;">Satellite Lon (E)</label>
+                <input id="calcSatLon" type="number" step="0.1" value="93.5" />
+              </div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <p class="text-[11px] text-slate-400">LNB Skew</p>
-              <p id="resSkew" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5">-25.6°</p>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-label">Azimuth</div><div id="resAzimuth" class="kpi-val" style="color:#38bdf8;">148.6&deg;</div></div>
+              <div class="kpi-box"><div class="kpi-label">Elevation</div><div id="resElevation" class="kpi-val" style="color:#34d399;">52.1&deg;</div></div>
+              <div class="kpi-box"><div class="kpi-label">LNB Skew</div><div id="resSkew" class="kpi-val" style="color:#fbbf24;">-27.2&deg;</div></div>
             </div>
           </div>
         </div>
-
-        <!-- SVG Dish Compass Dial -->
-        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center">
-          <svg id="compassSvg" viewBox="0 0 220 220" class="w-48 h-48 sm:w-52 sm:h-52">
-            <circle cx="110" cy="110" r="96" fill="#0f172a" stroke="#334155" stroke-width="2" />
-            <circle cx="110" cy="110" r="78" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 4" />
-            <text x="110" y="28" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">N</text>
-            <text x="195" y="114" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">E</text>
-            <text x="110" y="202" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">S</text>
-            <text x="25" y="114" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">W</text>
-            <!-- Rotating pointer -->
-            <g id="azimuthArrow" transform="rotate(149 110 110)">
-              <line x1="110" y1="110" x2="110" y2="38" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
-              <polygon points="110,24 102,42 118,42" fill="#38bdf8" />
-            </g>
-            <circle cx="110" cy="110" r="7" fill="#f8fafc" stroke="#0284c7" stroke-width="3" />
-          </svg>
-          <p id="compassCaption" class="text-xs text-slate-300 font-medium mt-2 text-center">Point dish toward SE (~149.0°) at 52.2° elevation</p>
-          <div class="mt-2.5 flex items-center gap-2 flex-wrap justify-center">
-            <button id="liveCompassBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-semibold transition">Start Live Compass</button>
-            <button id="compassBeepBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Beep: Off</button>
+        <div class="col-side">
+          <div class="panel" style="text-align:center;">
+            <svg viewBox="0 0 220 220" width="170" height="170" style="display:block;margin:0 auto;">
+              <circle cx="110" cy="110" r="96" fill="#020617" stroke="#334155" stroke-width="2" />
+              <text x="110" y="28" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="bold">N</text>
+              <text x="195" y="114" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="bold">E</text>
+              <text x="110" y="202" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="bold">S</text>
+              <text x="25" y="114" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="bold">W</text>
+              <g id="azimuthArrow" transform="rotate(148.6 110 110)">
+                <line x1="110" y1="110" x2="110" y2="38" stroke="#38bdf8" stroke-width="4" />
+                <polygon points="110,24 102,42 118,42" fill="#38bdf8" />
+              </g>
+              <circle cx="110" cy="110" r="7" fill="#fff" stroke="#0284c7" stroke-width="3" />
+            </svg>
+            <div id="compassCaption" style="font-size:12px;color:#e2e8f0;margin-top:6px;">Point dish toward SE (~148.6&deg;)</div>
+            <div style="margin-top:8px;">
+              <button id="liveCompassBtn" class="btn-green" style="font-size:12px;">Start Live Compass</button>
+              <button id="compassBeepBtn" style="font-size:12px;margin-left:4px;">Beep: Off</button>
+            </div>
+            <div id="liveCompassReadout" style="font-size:11px;color:#94a3b8;margin-top:6px;">LNB Skew negative = clockwise (facing dish).</div>
           </div>
-          <p id="liveCompassReadout" class="text-[11px] text-slate-400 mt-1.5 text-center">LNB Skew negative = clockwise (facing the dish front).</p>
         </div>
       </div>
 
-      <!-- Manual Frequency / Transponder Manager -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="panel">
+        <div style="display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;">
           <div>
-            <h2 class="text-base font-bold text-white">Manual Frequency &amp; Transponder (TP) Manager</h2>
-            <p class="text-xs text-slate-400">Pre-loaded with verified GSAT-15 / DD Free Dish (93.5°E) Ku-band transponders (Universal LNB: 9750/10600 MHz).</p>
+            <h2>Manual Frequency &amp; Transponder (TP) Manager</h2>
+            <p class="muted">DD Free Dish (GSAT-15, 93.5E) Universal LNB 9750/10600 MHz.</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="exportTpBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Export JSON</button>
-            <button id="resetTpBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-semibold transition">Reset Defaults</button>
+          <div>
+            <button id="exportTpBtn">Export JSON</button>
+            <button id="resetTpBtn" class="btn-red" style="margin-left:4px;">Reset Defaults</button>
           </div>
         </div>
-
-        <!-- Add / Edit Transponder Form -->
-        <form id="tpForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        <form id="tpForm" style="margin-top:8px;background:#020617;padding:8px;border-radius:8px;border:1px solid #1e293b;">
           <input type="hidden" id="tpEditId" value="" />
-          <input id="tpSat" type="text" required placeholder="Satellite (GSAT-15)" value="GSAT-15" class="col-span-2 sm:col-span-2 lg:col-span-2 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-          <input id="tpFreq" type="number" required placeholder="Freq MHz" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-          <select id="tpPol" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-            <option value="V">V (Vertical)</option>
-            <option value="H">H (Horizontal)</option>
-          </select>
-          <input id="tpSr" type="number" required placeholder="SR KS/s (29500)" value="29500" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-          <input id="tpFec" type="text" value="3/4" placeholder="FEC" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-          <select id="tpFormat" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-            <option value="MPEG-4">MPEG-4</option>
-            <option value="MPEG-2">MPEG-2</option>
-          </select>
-          <input id="tpNotes" type="text" placeholder="Notes (Optional)" class="col-span-2 sm:col-span-2 lg:col-span-1 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-          <button id="tpSubmitBtn" type="submit" class="col-span-2 sm:col-span-2 lg:col-span-1 px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">Add TP</button>
+          <div class="form-grid">
+            <div class="fg"><input id="tpSat" type="text" required value="GSAT-15 (93.5E)" placeholder="Satellite" /></div>
+            <div class="fg"><input id="tpFreq" type="number" required placeholder="Freq MHz" /></div>
+            <div class="fg"><select id="tpPol"><option value="V">V</option><option value="H">H</option></select></div>
+            <div class="fg"><input id="tpSr" type="number" required value="29500" placeholder="SR KS/s" /></div>
+            <div class="fg"><input id="tpFec" type="text" value="3/4" placeholder="FEC" /></div>
+            <div class="fg"><select id="tpFormat"><option value="MPEG-4">MPEG-4</option><option value="MPEG-2">MPEG-2</option></select></div>
+            <div class="fg"><input id="tpNotes" type="text" placeholder="Notes" /></div>
+            <div class="fg"><button id="tpSubmitBtn" type="submit" class="btn-primary" style="width:100%;">Add TP</button></div>
+          </div>
         </form>
-
-        <!-- Filters -->
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="tpSearch" type="search" placeholder="Search frequency, satellite, notes…" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
-          <select id="tpPolFilter" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-            <option value="ALL">All Polarity</option>
-            <option value="V">Vertical (V)</option>
-            <option value="H">Horizontal (H)</option>
-          </select>
-          <select id="tpFormatFilter" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-            <option value="ALL">All Formats</option>
-            <option value="MPEG-2">MPEG-2</option>
-            <option value="MPEG-4">MPEG-4</option>
-          </select>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="fg"><input id="tpSearch" type="search" placeholder="Search frequency..." /></div>
+          <div class="fg"><select id="tpPolFilter"><option value="ALL">All Polarity</option><option value="V">Vertical (V)</option><option value="H">Horizontal (H)</option></select></div>
+          <div class="fg"><select id="tpFormatFilter"><option value="ALL">All Formats</option><option value="MPEG-2">MPEG-2</option><option value="MPEG-4">MPEG-4</option></select></div>
         </div>
-
-        <!-- TP Table -->
-        <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-800">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
-              <tr>
-                <th class="py-2.5 px-3">Satellite</th>
-                <th class="py-2.5 px-3">Freq (MHz)</th>
-                <th class="py-2.5 px-3">Pol</th>
-                <th class="py-2.5 px-3">Symbol Rate</th>
-                <th class="py-2.5 px-3">FEC</th>
-                <th class="py-2.5 px-3">LNB</th>
-                <th class="py-2.5 px-3">Format</th>
-                <th class="py-2.5 px-3">Notes</th>
-                <th class="py-2.5 px-3 text-right">Actions</th>
-              </tr>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Satellite</th><th>Freq</th><th>Pol</th><th>SR</th><th>FEC</th><th>Format</th><th>Notes</th><th>Action</th></tr>
             </thead>
-            <tbody id="tpTableBody" class="divide-y divide-slate-800/80 bg-slate-900/40">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="tpTableBody"></tbody>
           </table>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- TAB 4: WEBOS SETUP GUIDE -->
-    <section id="tab-webos" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <h2 class="text-base font-bold text-white">1. Package This App for NU webOS TV (<code>.ipk</code>)</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            This HTML file can run directly inside your NU webOS TV browser, or be packaged as an installable <strong>.ipk app</strong> via LG's free Developer Mode CLI:
-          </p>
-          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
-            <li>Save this file as <code class="text-sky-300">index.html</code> inside a new folder (e.g. <code class="text-sky-300">bharatlive-webos/</code>).</li>
-            <li>Create <code class="text-sky-300">appinfo.json</code> in the same folder using the template below.</li>
-            <li>Install <strong>Developer Mode</strong> app on your webOS TV and enable Dev Mode.</li>
-            <li>Run the CLI commands on your PC to package and push the <code class="text-sky-300">.ipk</code> to your TV.</li>
-          </ol>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 relative">
-            <pre id="appinfoSnippet" class="text-[11px] font-mono text-emerald-300 overflow-x-auto">{
+    <!-- TAB 4: WEBOS SETUP -->
+    <div id="tab-webos" class="tab-panel hidden">
+      <div class="panel">
+        <h2>NU webOS TV — Easy Setup (Browser / .ipk)</h2>
+        <p class="muted">Ye version <strong>zero-CDN pure CSS + ES5 JS</strong> par bana hai taaki purane webOS TV browsers par bhi blank page na aaye.</p>
+        <pre id="appinfoSnippet">{
   "id": "com.bharatlive.tv",
   "version": "1.0.0",
   "vendor": "BharatLive",
@@ -478,1174 +494,928 @@
   "largeIcon": "largeIcon.png",
   "resolution": "1920x1080"
 }</pre>
-            <button data-copy="appinfoSnippet" class="copy-snippet-btn mt-2 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">Copy appinfo.json</button>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-            <pre id="cliSnippet" class="text-[11px] font-mono text-sky-300 overflow-x-auto">npm install -g @webos-tools/cli
+        <button class="copy-snippet-btn" data-copy="appinfoSnippet">Copy appinfo.json</button>
+        <pre id="cliSnippet">npm install -g @webos-tools/cli
 ares-package bharatlive-webos
 ares-setup-device --add tv
 ares-install --device tv com.bharatlive.tv_1.0.0_all.ipk
 ares-launch --device tv com.bharatlive.tv</pre>
-            <button data-copy="cliSnippet" class="copy-snippet-btn mt-2 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">Copy CLI Commands</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <h2 class="text-base font-bold text-white">2. NU webOS TV — Manual Satellite / LNB Tuning</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Because webOS keeps hardware DVB-S/S2 satellite tuning inside the system menu, follow these steps on your TV remote after copying any transponder from the <strong>Satellite &amp; TP</strong> tab:
-          </p>
-          <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
-            <li>Connect your dish coax cable firmly to the screw-type <strong>LNB / SAT IN</strong> port on the back of the TV.</li>
-            <li>Open <strong>Settings → All Settings → General / Channels → Programme Tuning → Manual Tuning</strong> (menu wording may vary slightly by webOS version).</li>
-            <li>Select <strong>Satellite: GSAT-15 (93.5°E)</strong> and set <strong>LNB Type: Universal (9750/10600)</strong>, <strong>LNB Power: ON</strong>.</li>
-            <li>Enter the transponder parameters — e.g. strong test TP: <strong class="text-sky-300">11090 MHz • Vertical (V) • 29500 KS/s</strong>.</li>
-            <li>Check <strong>Signal Strength &amp; Quality</strong> while adjusting dish Azimuth/Elevation using this app's calculator, then run <strong>Auto / Manual Scan</strong>.</li>
-          </ul>
-          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200">
-            <strong>Legal Reminder:</strong> Public M3U lists (like <em>iptv-org India</em>) only index free, broadcaster-published streams. Encrypted paid channels (Star, Sony, Zee, Colors, etc.) require an authorized DTH/OTT subscription.
-          </div>
-        </div>
+        <button class="copy-snippet-btn" data-copy="cliSnippet">Copy CLI Commands</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <!-- Toast Container -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-sky-500/50 text-xs sm:text-sm font-semibold text-white shadow-2xl toast-anim"></div>
+  <div id="toast" class="toast hidden"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script>
+    window.onerror = function (msg, url, line) {
+      var b = document.getElementById('jsErrorBanner');
+      if (b) {
+        b.textContent = 'Runtime error: ' + msg + ' (line ' + line + ')';
+        b.className = 'js-err';
+      }
+      return false;
+    };
+
     (function () {
-      'use strict';
+      var DEFAULT_INDIA_M3U = 'https://iptv-org.github.io/iptv/countries/in.m3u';
+      var KEY_CH = 'bltv_ch_v2';
+      var KEY_FAV = 'bltv_fav_v2';
+      var KEY_TP = 'bltv_tp_v2';
+      var KEY_LANG = 'bltv_lang_v2';
+      var KEY_REC = 'bltv_rec_v2';
+      var KEY_OFF = 'bltv_off_v2';
+      var KEY_Q = 'bltv_q_v2';
 
-      const DEFAULT_INDIA_M3U = 'https://iptv-org.github.io/iptv/countries/in.m3u';
-      const STORAGE_CHANNELS_KEY = 'bharatlive_channels_v1';
-      const STORAGE_FAVS_KEY = 'bharatlive_favs_v1';
-      const STORAGE_TPS_KEY = 'bharatlive_tps_v1';
-      const STORAGE_PREF_LANG_KEY = 'bharatlive_pref_lang_v1';
-      const STORAGE_RECENT_KEY = 'bharatlive_recent_v1';
-      const STORAGE_OFFLINE_KEY = 'bharatlive_offline_v1';
-      const STORAGE_QUALITY_KEY = 'bharatlive_quality_v1';
-
-      const STARTER_CHANNELS = [
-        { id: 'aajtak-hd', name: 'Aaj Tak HD', category: 'News', quality: '1080p', url: 'https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8', source: 'iptv-org India' },
-        { id: 'akd-calcutta', name: 'AKD Calcutta News', category: 'News', quality: '1080p', url: 'https://live.legitpro.co.in/cnnnews/index.m3u8', source: 'iptv-org India' },
-        { id: '4sides-tv', name: '4 SiDES TV', category: 'News', quality: '1080p', url: 'https://stream.ottlive.co.in/4sidestv/index.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-hd', name: 'Aastha', category: 'Religious', quality: '720p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatv.smil/index.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-prime1', name: 'Aastha Prime 1', category: 'Religious', quality: '720p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthaprime1.smil/master.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-bhajan', name: 'Aastha Bhajan', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:bhajan.smil/playlist.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-gujarati', name: 'Aastha Gujarati', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthagujrati.smil/playlist.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-kannada', name: 'Aastha Kannada', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthakannada.smil/playlist.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-tamil', name: 'Aastha Tamil', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatamil.smil/playlist.m3u8', source: 'iptv-org India' },
-        { id: 'aastha-telugu', name: 'Aastha Telugu', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatelugu.smil/playlist.m3u8', source: 'iptv-org India' },
-        { id: 'adhyatm-tv', name: 'Adhyatm TV', category: 'Religious', quality: '720p', url: 'https://mumbai-edge.smartplaytv.in/AdhyatmTV/index.m3u8', source: 'iptv-org India' },
-        { id: 'aaryaa-tv', name: 'Aaryaa TV', category: 'Music', quality: '1080p', url: 'https://stream.ottlive.co.in/aryatvtamil/index.m3u8', source: 'iptv-org India' }
+      var STARTER_CHANNELS = [
+        { id: 'aajtak-hd', name: 'Aaj Tak HD', category: 'News', quality: '1080p', url: 'https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'akd-calcutta', name: 'AKD Calcutta News', category: 'News', quality: '1080p', url: 'https://live.legitpro.co.in/cnnnews/index.m3u8', source: 'iptv-org India', logo: '' },
+        { id: '4sides-tv', name: '4 SiDES TV', category: 'News', quality: '1080p', url: 'https://stream.ottlive.co.in/4sidestv/index.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-hd', name: 'Aastha', category: 'Religious', quality: '720p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatv.smil/index.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-prime1', name: 'Aastha Prime 1', category: 'Religious', quality: '720p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthaprime1.smil/master.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-bhajan', name: 'Aastha Bhajan', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:bhajan.smil/playlist.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-gujarati', name: 'Aastha Gujarati', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthagujrati.smil/playlist.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-kannada', name: 'Aastha Kannada', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthakannada.smil/playlist.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-tamil', name: 'Aastha Tamil', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatamil.smil/playlist.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aastha-telugu', name: 'Aastha Telugu', category: 'Religious', quality: '480p', url: 'https://aasthaott.akamaized.net/110923/smil:aasthatelugu.smil/playlist.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'adhyatm-tv', name: 'Adhyatm TV', category: 'Religious', quality: '720p', url: 'https://mumbai-edge.smartplaytv.in/AdhyatmTV/index.m3u8', source: 'iptv-org India', logo: '' },
+        { id: 'aaryaa-tv', name: 'Aaryaa TV', category: 'Music', quality: '1080p', url: 'https://stream.ottlive.co.in/aryatvtamil/index.m3u8', source: 'iptv-org India', logo: '' }
       ];
 
-      const DEFAULT_TPS = [
-        { id: 'tp-11090v', sat: 'GSAT-15 (93.5°E)', freq: 11090, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-2', notes: 'Strong signal (Signal check TP)' },
-        { id: 'tp-11170v', sat: 'GSAT-15 (93.5°E)', freq: 11170, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-2', notes: 'DD Free Dish SD bouquet' },
-        { id: 'tp-11470v', sat: 'GSAT-15 (93.5°E)', freq: 11470, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-2', notes: 'DD Free Dish SD / regional' },
-        { id: 'tp-11510v', sat: 'GSAT-15 (93.5°E)', freq: 11510, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-2', notes: 'DD Free Dish SD bouquet' },
-        { id: 'tp-10970v', sat: 'GSAT-15 (93.5°E)', freq: 10970, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11010v', sat: 'GSAT-15 (93.5°E)', freq: 11010, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11130v', sat: 'GSAT-15 (93.5°E)', freq: 11130, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11550v', sat: 'GSAT-15 (93.5°E)', freq: 11550, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11550h', sat: 'GSAT-15 (93.5°E)', freq: 11550, pol: 'H', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish Horizontal' },
-        { id: 'tp-11590v', sat: 'GSAT-15 (93.5°E)', freq: 11590, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11630v', sat: 'GSAT-15 (93.5°E)', freq: 11630, pol: 'V', sr: 30000, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'MPEG-4 (30000 KS/s)' },
-        { id: 'tp-11630h', sat: 'GSAT-15 (93.5°E)', freq: 11630, pol: 'H', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish Horizontal' },
-        { id: 'tp-11670v', sat: 'GSAT-15 (93.5°E)', freq: 11670, pol: 'V', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish MPEG-4' },
-        { id: 'tp-11670h', sat: 'GSAT-15 (93.5°E)', freq: 11670, pol: 'H', sr: 29500, fec: '3/4', lnb: '9750/10600', format: 'MPEG-4', notes: 'DD Free Dish Horizontal' }
+      var DEFAULT_TPS = [
+        { id: 'tp-11090v', sat: 'GSAT-15 (93.5E)', freq: 11090, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-2', notes: 'Strong signal check TP' },
+        { id: 'tp-11170v', sat: 'GSAT-15 (93.5E)', freq: 11170, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-2', notes: 'DD Free Dish SD' },
+        { id: 'tp-11470v', sat: 'GSAT-15 (93.5E)', freq: 11470, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-2', notes: 'DD Free Dish SD / regional' },
+        { id: 'tp-11510v', sat: 'GSAT-15 (93.5E)', freq: 11510, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-2', notes: 'DD Free Dish SD' },
+        { id: 'tp-10970v', sat: 'GSAT-15 (93.5E)', freq: 10970, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11010v', sat: 'GSAT-15 (93.5E)', freq: 11010, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11130v', sat: 'GSAT-15 (93.5E)', freq: 11130, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11550v', sat: 'GSAT-15 (93.5E)', freq: 11550, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11550h', sat: 'GSAT-15 (93.5E)', freq: 11550, pol: 'H', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'Horizontal' },
+        { id: 'tp-11590v', sat: 'GSAT-15 (93.5E)', freq: 11590, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11630v', sat: 'GSAT-15 (93.5E)', freq: 11630, pol: 'V', sr: 30000, fec: '3/4', format: 'MPEG-4', notes: 'SR 30000' },
+        { id: 'tp-11630h', sat: 'GSAT-15 (93.5E)', freq: 11630, pol: 'H', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'Horizontal' },
+        { id: 'tp-11670v', sat: 'GSAT-15 (93.5E)', freq: 11670, pol: 'V', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'MPEG-4' },
+        { id: 'tp-11670h', sat: 'GSAT-15 (93.5E)', freq: 11670, pol: 'H', sr: 29500, fec: '3/4', format: 'MPEG-4', notes: 'Horizontal' }
       ];
 
-      function safeReadStorage(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
-          return fallback;
-        }
+      function $(id) { return document.getElementById(id); }
+      function safeGet(k, fb) {
+        try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+      }
+      function safeSet(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+      function esc(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function addClass(el, cls) { if (el && el.className.indexOf(cls) === -1) el.className += ' ' + cls; }
+      function removeClass(el, cls) { if (el) el.className = el.className.replace(new RegExp('\\b' + cls + '\\b', 'g'), '').replace(/\s+/g, ' ').trim(); }
+      function hasClass(el, cls) { return el && (' ' + el.className + ' ').indexOf(' ' + cls + ' ') !== -1; }
+      function indexOfArr(arr, val) {
+        for (var i = 0; i < arr.length; i++) { if (arr[i] === val) return i; }
+        return -1;
+      }
+      function findById(arr, id) {
+        for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) return arr[i]; }
+        return null;
+      }
+      function findIndexById(arr, id) {
+        for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) return i; }
+        return -1;
       }
 
-      function safeWriteStorage(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch (e) { /* storage unavailable */ }
-      }
-
-      let state = {
-        channels: safeReadStorage(STORAGE_CHANNELS_KEY, STARTER_CHANNELS.slice()),
-        favorites: safeReadStorage(STORAGE_FAVS_KEY, []),
-        tps: safeReadStorage(STORAGE_TPS_KEY, DEFAULT_TPS.slice()),
+      var state = {
+        channels: safeGet(KEY_CH, STARTER_CHANNELS.slice()),
+        favorites: safeGet(KEY_FAV, []),
+        tps: safeGet(KEY_TP, DEFAULT_TPS.slice()),
+        recentIds: safeGet(KEY_REC, []),
+        offlineIds: safeGet(KEY_OFF, []),
+        preferredLang: safeGet(KEY_LANG, 'hi'),
+        preferredHeight: safeGet(KEY_Q, -1),
+        hideOffline: false,
         activeTab: 'live',
         selectedCategory: 'All',
         searchQuery: '',
         activeChannelId: null,
         hlsInstance: null,
-        preferredLang: safeReadStorage(STORAGE_PREF_LANG_KEY, 'hi'),
-        recentIds: safeReadStorage(STORAGE_RECENT_KEY, []),
-        offlineIds: safeReadStorage(STORAGE_OFFLINE_KEY, []),
-        hideOffline: false,
         targetAzimuth: 148.6,
         compassActive: false,
-        compassBeep: false,
-        preferredQualityHeight: safeReadStorage(STORAGE_QUALITY_KEY, -1)
+        compassBeep: false
       };
-
-      if (!Array.isArray(state.channels) || state.channels.length === 0) state.channels = STARTER_CHANNELS.slice();
-      if (!Array.isArray(state.favorites)) state.favorites = [];
-      if (!Array.isArray(state.tps) || state.tps.length === 0) state.tps = DEFAULT_TPS.slice();
+      if (!state.channels || !state.channels.length) state.channels = STARTER_CHANNELS.slice();
+      if (!state.tps || !state.tps.length) state.tps = DEFAULT_TPS.slice();
       state.activeChannelId = state.channels[0].id;
 
-      // Toast helper
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
+      var toastTimer = null;
+      function toast(msg) {
+        var el = $('toast');
         el.textContent = msg;
-        el.classList.remove('hidden');
+        removeClass(el, 'hidden');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        toastTimer = setTimeout(function () { addClass(el, 'hidden'); }, 2500);
       }
 
-      function copyText(text, successMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-        } else {
-          fallbackCopy(text, successMsg);
-        }
-      }
-
-      function fallbackCopy(text, successMsg) {
-        const ta = document.createElement('textarea');
+      function copyText(text, msg) {
+        var ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg);
-        } catch (e) {
-          showToast('Copy failed — please select and copy manually.');
-        }
+        try { document.execCommand('copy'); toast(msg); } catch (e) { toast('Copy failed'); }
         document.body.removeChild(ta);
       }
 
-      function escapeHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function switchTab(name) {
+        state.activeTab = name;
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) addClass(panels[i], 'hidden');
+        removeClass($('tab-' + name), 'hidden');
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var j = 0; j < btns.length; j++) {
+          if (btns[j].getAttribute('data-tab') === name) addClass(btns[j], 'active');
+          else removeClass(btns[j], 'active');
+        }
+      }
+      var tabBtns = document.querySelectorAll('.tab-btn');
+      for (var t = 0; t < tabBtns.length; t++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        })(tabBtns[t]);
       }
 
-      // Tab navigation
-      function switchTab(tabName) {
-        state.activeTab = tabName;
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        const target = document.getElementById('tab-' + tabName);
-        if (target) target.classList.remove('hidden');
+      var video = $('videoPlayer');
+      var loader = $('playerLoader');
+      var errBox = $('playerError');
 
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          const active = btn.getAttribute('data-tab') === tabName;
-          btn.classList.toggle('nav-pill-active', active);
-          btn.classList.toggle('text-slate-300', !active);
-          btn.classList.toggle('hover:bg-slate-800/80', !active);
-        });
+      function getFiltered() {
+        var q = (state.searchQuery || '').toLowerCase();
+        var out = [];
+        for (var i = 0; i < state.channels.length; i++) {
+          var ch = state.channels[i];
+          var cat = ch.category || 'General';
+          var okCat = state.selectedCategory === 'All' ||
+            (state.selectedCategory === 'Favorites' && indexOfArr(state.favorites, ch.id) >= 0) ||
+            cat === state.selectedCategory;
+          var okQ = !q || ch.name.toLowerCase().indexOf(q) >= 0 || cat.toLowerCase().indexOf(q) >= 0;
+          var okOn = !state.hideOffline || indexOfArr(state.offlineIds, ch.id) === -1;
+          if (okCat && okQ && okOn) out.push(ch);
+        }
+        return out;
       }
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-      });
-
-      // --- LIVE TV PLAYER ---
-      const video = document.getElementById('videoPlayer');
-      const loader = document.getElementById('playerLoader');
-      const errBox = document.getElementById('playerError');
-      const errTitle = document.getElementById('playerErrorTitle');
-      const errMsg = document.getElementById('playerErrorMsg');
-
-      function getFilteredChannels() {
-        const q = state.searchQuery.trim().toLowerCase();
-        return state.channels.filter(ch => {
-          const matchCat =
-            state.selectedCategory === 'All' ||
-            (state.selectedCategory === 'Favorites' && state.favorites.includes(ch.id)) ||
-            (ch.category || 'Other') === state.selectedCategory;
-          const matchQ = !q || ch.name.toLowerCase().includes(q) || (ch.category || '').toLowerCase().includes(q);
-          const matchOnline = !state.hideOffline || !state.offlineIds.includes(ch.id);
-          return matchCat && matchQ && matchOnline;
-        });
+      function renderCats() {
+        var cats = ['All', 'Favorites'];
+        for (var i = 0; i < state.channels.length; i++) {
+          var c = state.channels[i].category || 'General';
+          if (indexOfArr(cats, c) === -1) cats.push(c);
+        }
+        var html = '';
+        for (var j = 0; j < cats.length; j++) {
+          var cls = 'cat-pill' + (state.selectedCategory === cats[j] ? ' active' : '');
+          html += '<button class="' + cls + '" data-cat="' + esc(cats[j]) + '">' + esc(cats[j]) + '</button>';
+        }
+        var wrap = $('categoryFilters');
+        wrap.innerHTML = html;
+        var pills = wrap.querySelectorAll('.cat-pill');
+        for (var k = 0; k < pills.length; k++) {
+          (function (p) {
+            p.addEventListener('click', function () {
+              state.selectedCategory = p.getAttribute('data-cat');
+              renderCats();
+              renderChannels();
+            });
+          })(pills[k]);
+        }
       }
 
-      function renderCategoryPills() {
-        const wrap = document.getElementById('categoryFilters');
-        const cats = ['All', 'Favorites'];
-        const seen = new Set(cats);
-        state.channels.forEach(c => {
-          const cat = c.category || 'Other';
-          if (!seen.has(cat)) {
-            seen.add(cat);
-            cats.push(cat);
-          }
-        });
-        wrap.innerHTML = cats.map(cat => {
-          const active = state.selectedCategory === cat;
-          const cls = active
-            ? 'bg-sky-600 text-white border-sky-500'
-            : 'bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800';
-          return `<button data-cat="${escapeHtml(cat)}" class="cat-pill px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition ${cls}">${escapeHtml(cat)}</button>`;
-        }).join('');
-        wrap.querySelectorAll('.cat-pill').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.selectedCategory = btn.getAttribute('data-cat');
-            renderCategoryPills();
-            renderChannelList();
-          });
-        });
+      function renderMiniGuide(list) {
+        var box = $('miniGuideList');
+        if (!box) return;
+        var max = Math.min(list.length, 60);
+        var html = '';
+        for (var i = 0; i < max; i++) {
+          var ch = list[i];
+          var idx = findIndexById(state.channels, ch.id) + 1;
+          var cls = 'mg-btn' + (ch.id === state.activeChannelId ? ' active' : '');
+          html += '<button class="' + cls + '" data-mg-id="' + esc(ch.id) + '">' + (idx < 10 ? '0' + idx : idx) + ' &nbsp;' + esc(ch.name) + '</button>';
+        }
+        box.innerHTML = html || '<div style="font-size:11px;color:#94a3b8;padding:8px;">No channels</div>';
+        var btns = box.querySelectorAll('.mg-btn');
+        for (var j = 0; j < btns.length; j++) {
+          (function (b) {
+            b.addEventListener('click', function () {
+              playChannel(b.getAttribute('data-mg-id'));
+              addClass($('miniGuideDrawer'), 'hidden');
+            });
+          })(btns[j]);
+        }
       }
 
-      function renderChannelList() {
-        const list = document.getElementById('channelList');
-        const filtered = getFilteredChannels();
-        document.getElementById('totalChCount').textContent = `${filtered.length} / ${state.channels.length} channels`;
-        const offCount = state.offlineIds.filter(id => state.channels.some(c => c.id === id)).length;
-        const offLabel = document.getElementById('offlineCountLabel');
-        if (offLabel) offLabel.textContent = offCount > 0 ? `${offCount} flagged offline` : '';
+      function renderRecent() {
+        var wrap = $('recentWrap');
+        var list = $('recentList');
+        var items = [];
+        for (var i = 0; i < state.recentIds.length; i++) {
+          var found = findById(state.channels, state.recentIds[i]);
+          if (found) items.push(found);
+          if (items.length >= 5) break;
+        }
+        if (items.length < 2) { addClass(wrap, 'hidden'); return; }
+        removeClass(wrap, 'hidden');
+        var html = '';
+        for (var j = 0; j < items.length; j++) {
+          html += '<button class="recent-btn" data-rec-id="' + esc(items[j].id) + '">' + esc(items[j].name) + '</button>';
+        }
+        list.innerHTML = html;
+        var rbs = list.querySelectorAll('.recent-btn');
+        for (var k = 0; k < rbs.length; k++) {
+          (function (rb) {
+            rb.addEventListener('click', function () { playChannel(rb.getAttribute('data-rec-id')); });
+          })(rbs[k]);
+        }
+      }
 
-        if (filtered.length === 0) {
-          list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No channels match your filter.</div>`;
+      function renderChannels() {
+        var filtered = getFiltered();
+        $('totalChCount').textContent = filtered.length + ' / ' + state.channels.length + ' channels';
+        var listEl = $('channelList');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;font-size:12px;">No channels found.</div>';
           renderMiniGuide([]);
           return;
         }
-
-        list.innerHTML = filtered.map((ch) => {
-          const globalIdx = state.channels.findIndex(x => x.id === ch.id) + 1;
-          const isActive = ch.id === state.activeChannelId;
-          const isFav = state.favorites.includes(ch.id);
-          const isOff = state.offlineIds.includes(ch.id);
-          const logoHtml = ch.logo
-            ? `<img src="${escapeHtml(ch.logo)}" alt="" class="w-8 h-8 rounded-lg object-contain bg-slate-900 p-0.5 shrink-0" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="hidden w-8 h-8 rounded-lg bg-slate-800 items-center justify-center text-[11px] font-bold text-sky-300 shrink-0">${String(globalIdx).padStart(2, '0')}</div>`
-            : `<div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-[11px] font-bold text-sky-300 shrink-0">${String(globalIdx).padStart(2, '0')}</div>`;
-          return `
-            <div class="group flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer transition ${isActive ? 'channel-active' : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'} ${isOff ? 'opacity-65' : ''}" data-ch-id="${escapeHtml(ch.id)}" tabindex="0" role="button" aria-label="Play ${escapeHtml(ch.name)}">
-              ${logoHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(ch.name)}</span>
-                  ${isOff ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 shrink-0">OFF</span>' : ''}
-                </div>
-                <div class="text-[11px] text-slate-400 truncate">#${String(globalIdx).padStart(2, '0')} • ${escapeHtml(ch.category || 'General')} • ${escapeHtml(ch.quality || 'Live')}</div>
-              </div>
-              <button class="fav-item-btn p-1.5 rounded-lg text-sm hover:bg-slate-800 transition ${isFav ? 'text-amber-400' : 'text-slate-500'}" data-fav-id="${escapeHtml(ch.id)}" title="Favorite" aria-label="Toggle favorite">${isFav ? '★' : '☆'}</button>
-            </div>
-          `;
-        }).join('');
-        renderMiniGuide(filtered);
-
-        list.querySelectorAll('[data-ch-id]').forEach(row => {
-          const id = row.getAttribute('data-ch-id');
-          row.addEventListener('click', (e) => {
-            if (e.target.closest('.fav-item-btn')) return;
-            playChannelById(id);
-          });
-          row.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              playChannelById(id);
-            }
-          });
-        });
-
-        list.querySelectorAll('.fav-item-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleFavorite(btn.getAttribute('data-fav-id'));
-          });
-        });
-      }
-
-      function renderMiniGuide(filtered) {
-        const box = document.getElementById('miniGuideList');
-        if (!box) return;
-        if (!filtered || filtered.length === 0) {
-          box.innerHTML = '<p class="text-[11px] text-slate-400 p-2">No channels available.</p>';
-          return;
+        var html = '';
+        for (var i = 0; i < filtered.length; i++) {
+          var ch = filtered[i];
+          var num = findIndexById(state.channels, ch.id) + 1;
+          var numStr = num < 10 ? '0' + num : String(num);
+          var isAct = ch.id === state.activeChannelId;
+          var isFav = indexOfArr(state.favorites, ch.id) >= 0;
+          var isOff = indexOfArr(state.offlineIds, ch.id) >= 0;
+          var cls = 'ch-row' + (isAct ? ' active' : '') + (isOff ? ' offline' : '');
+          var icon = ch.logo
+            ? '<img class="ch-logo" src="' + esc(ch.logo) + '" onerror="this.style.display=\'none\'" />'
+            : '<div class="ch-num">' + numStr + '</div>';
+          html += '<div class="' + cls + '" tabindex="0" data-ch-id="' + esc(ch.id) + '">' +
+            icon +
+            '<div class="ch-info">' +
+              '<div class="ch-name">' + esc(ch.name) + (isOff ? ' <span style="color:#fda4af;font-size:10px;">[OFF]</span>' : '') + '</div>' +
+              '<div class="ch-meta">#' + numStr + ' &bull; ' + esc(ch.category || 'General') + ' &bull; ' + esc(ch.quality || 'Live') + '</div>' +
+            '</div>' +
+            '<button class="fav-btn' + (isFav ? ' is-fav' : '') + '" data-fav-id="' + esc(ch.id) + '">' + (isFav ? '&#9733;' : '&#9734;') + '</button>' +
+          '</div>';
         }
-        box.innerHTML = filtered.slice(0, 60).map(ch => {
-          const idx = state.channels.findIndex(x => x.id === ch.id) + 1;
-          const active = ch.id === state.activeChannelId;
-          return `<button data-mg-id="${escapeHtml(ch.id)}" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2 transition ${active ? 'bg-sky-600 text-white font-bold' : 'text-slate-200 hover:bg-slate-800'}"><span class="text-[10px] opacity-75 w-6 shrink-0">${String(idx).padStart(2, '0')}</span><span class="truncate">${escapeHtml(ch.name)}</span></button>`;
-        }).join('');
-        box.querySelectorAll('[data-mg-id]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            playChannelById(btn.getAttribute('data-mg-id'));
-            document.getElementById('miniGuideDrawer').classList.add('hidden');
-          });
-        });
-      }
-
-      function renderRecentStrip() {
-        const wrap = document.getElementById('recentWrap');
-        const list = document.getElementById('recentList');
-        if (!wrap || !list) return;
-        const items = state.recentIds
-          .map(id => state.channels.find(c => c.id === id))
-          .filter(Boolean)
-          .slice(0, 5);
-        if (items.length <= 1) {
-          wrap.classList.add('hidden');
-          return;
-        }
-        wrap.classList.remove('hidden');
-        list.innerHTML = items.map(ch => {
-          const active = ch.id === state.activeChannelId;
-          return `<button data-rec-id="${escapeHtml(ch.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${active ? 'bg-sky-600/30 border-sky-400 text-sky-200' : 'bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800'}">${escapeHtml(ch.name)}</button>`;
-        }).join('');
-        list.querySelectorAll('[data-rec-id]').forEach(btn => {
-          btn.addEventListener('click', () => playChannelById(btn.getAttribute('data-rec-id')));
-        });
-      }
-
-      let osdTimer = null;
-      function showChannelOsd(ch) {
-        const osd = document.getElementById('channelOsd');
-        if (!osd) return;
-        const idx = state.channels.findIndex(x => x.id === ch.id) + 1;
-        document.getElementById('osdChNum').textContent = `CH ${String(idx).padStart(2, '0')}`;
-        document.getElementById('osdChName').textContent = ch.name;
-        document.getElementById('osdChMeta').textContent = `${ch.category || 'General'} • ${ch.quality || 'Live'}`;
-        osd.classList.remove('hidden');
-        if (osdTimer) clearTimeout(osdTimer);
-        osdTimer = setTimeout(() => osd.classList.add('hidden'), 3200);
-      }
-
-      function markStreamHealth(id, isOnline) {
-        if (!id) return;
-        const idx = state.offlineIds.indexOf(id);
-        let changed = false;
-        if (isOnline && idx >= 0) {
-          state.offlineIds.splice(idx, 1);
-          changed = true;
-        } else if (!isOnline && idx === -1) {
-          state.offlineIds.push(id);
-          changed = true;
-        }
-        if (changed) {
-          safeWriteStorage(STORAGE_OFFLINE_KEY, state.offlineIds);
-          renderChannelList();
-        }
-      }
-
-      function updateNowPlayingHeader(ch) {
-        const idx = state.channels.findIndex(x => x.id === ch.id) + 1;
-        document.getElementById('nowChNum').textContent = `CH ${String(idx).padStart(2, '0')}`;
-        document.getElementById('nowChName').textContent = ch.name;
-        document.getElementById('nowChMeta').textContent = `${ch.category || 'General'} • Source: ${ch.source || 'Custom'}`;
-        document.getElementById('streamQualityBadge').textContent = ch.quality || 'Live';
-        const isFav = state.favorites.includes(ch.id);
-        const favBtn = document.getElementById('favCurrentBtn');
-        favBtn.textContent = isFav ? '★ Fav' : '☆ Fav';
-        favBtn.classList.toggle('text-amber-400', isFav);
-      }
-
-      function playChannelById(id) {
-        const ch = state.channels.find(c => c.id === id);
-        if (!ch) return;
-        state.activeChannelId = ch.id;
-        state.recentIds = [ch.id].concat(state.recentIds.filter(x => x !== ch.id)).slice(0, 6);
-        safeWriteStorage(STORAGE_RECENT_KEY, state.recentIds);
-        updateNowPlayingHeader(ch);
-        renderChannelList();
-        renderRecentStrip();
-        showChannelOsd(ch);
-
-        errBox.classList.add('hidden');
-        loader.classList.remove('hidden');
-        resetTrackSelectors();
-
-        if (state.hlsInstance) {
-          state.hlsInstance.destroy();
-          state.hlsInstance = null;
-        }
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-
-        const isHls = ch.url.toLowerCase().includes('.m3u8');
-
-        if (isHls && window.Hls && Hls.isSupported()) {
-          const hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: true,
-            manifestLoadingTimeOut: 12000,
-            levelLoadingTimeOut: 12000
-          });
-          state.hlsInstance = hls;
-          hls.loadSource(ch.url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            loader.classList.add('hidden');
-            syncMediaTracks(hls);
-            syncQualityLevels(hls);
-            video.play().catch(() => {
-              // Autoplay may be blocked until user gesture
+        listEl.innerHTML = html;
+        var rows = listEl.querySelectorAll('.ch-row');
+        for (var r = 0; r < rows.length; r++) {
+          (function (row) {
+            row.addEventListener('click', function (e) {
+              if (e.target && e.target.className && String(e.target.className).indexOf('fav-btn') >= 0) return;
+              playChannel(row.getAttribute('data-ch-id'));
             });
-          });
-          hls.on(Hls.Events.LEVEL_SWITCHED, () => updateActiveQualityBadge(hls));
-          hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => syncMediaTracks(hls));
-          hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => syncMediaTracks(hls));
-          hls.on(Hls.Events.ERROR, (event, data) => {
-            if (data && data.fatal) {
-              loader.classList.add('hidden');
-              markStreamHealth(ch.id, false);
-              errTitle.textContent = `${ch.name} could not load`;
-              errMsg.textContent = 'This public stream may be offline, geo-blocked, or blocked by browser restrictions. Try Retry or switch to another channel.';
-              errBox.classList.remove('hidden');
-            }
-          });
-        } else if (video.canPlayType('application/vnd.apple.mpegurl') || !isHls) {
-          video.src = ch.url;
-          video.play().then(() => {
-            loader.classList.add('hidden');
-            syncMediaTracks(null);
-          }).catch(() => {
-            loader.classList.add('hidden');
-          });
-        } else {
-          loader.classList.add('hidden');
-          errTitle.textContent = 'HLS playback not supported';
-          errMsg.textContent = 'This browser cannot play .m3u8 streams directly. Open this app in Chrome, Safari, or LG webOS TV browser.';
-          errBox.classList.remove('hidden');
+            row.addEventListener('keydown', function (e) {
+              if (e.keyCode === 13) playChannel(row.getAttribute('data-ch-id'));
+            });
+          })(rows[r]);
+        }
+        var fbs = listEl.querySelectorAll('.fav-btn');
+        for (var f = 0; f < fbs.length; f++) {
+          (function (fb) {
+            fb.addEventListener('click', function (e) {
+              e.stopPropagation();
+              toggleFav(fb.getAttribute('data-fav-id'));
+            });
+          })(fbs[f]);
+        }
+        renderMiniGuide(filtered);
+      }
+
+      var osdTimer = null;
+      function showOsd(ch) {
+        var idx = findIndexById(state.channels, ch.id) + 1;
+        $('osdChTitle').textContent = 'CH ' + (idx < 10 ? '0' + idx : idx) + ' - ' + ch.name;
+        $('osdChMeta').textContent = (ch.category || 'General') + ' | ' + (ch.quality || 'Live');
+        var box = $('channelOsd');
+        removeClass(box, 'hidden');
+        if (osdTimer) clearTimeout(osdTimer);
+        osdTimer = setTimeout(function () { addClass(box, 'hidden'); }, 3000);
+      }
+
+      function updateHeader(ch) {
+        var idx = findIndexById(state.channels, ch.id) + 1;
+        $('nowChNum').textContent = 'CH ' + (idx < 10 ? '0' + idx : idx);
+        $('nowChName').textContent = ch.name;
+        $('nowChMeta').textContent = (ch.category || 'General') + ' | Source: ' + (ch.source || 'Custom');
+        $('streamQualityBadge').textContent = ch.quality || 'Live';
+        var isFav = indexOfArr(state.favorites, ch.id) >= 0;
+        $('favCurrentBtn').innerHTML = isFav ? '&#9733; Fav' : '&#9734; Fav';
+      }
+
+      function markHealth(id, ok) {
+        var idx = indexOfArr(state.offlineIds, id);
+        if (ok && idx >= 0) {
+          state.offlineIds.splice(idx, 1);
+          safeSet(KEY_OFF, state.offlineIds);
+          renderChannels();
+        } else if (!ok && idx === -1) {
+          state.offlineIds.push(id);
+          safeSet(KEY_OFF, state.offlineIds);
+          renderChannels();
         }
       }
 
-      video.addEventListener('playing', () => {
-        loader.classList.add('hidden');
-        errBox.classList.add('hidden');
-        markStreamHealth(state.activeChannelId, true);
-      });
-      video.addEventListener('waiting', () => {
-        if (errBox.classList.contains('hidden')) loader.classList.remove('hidden');
-      });
-      video.addEventListener('error', () => {
-        loader.classList.add('hidden');
-        const ch = state.channels.find(c => c.id === state.activeChannelId);
-        errTitle.textContent = `${ch ? ch.name : 'Stream'} unavailable`;
-        errMsg.textContent = 'Stream failed to load. Public IPTV links can occasionally go offline or reject browser playback.';
-        errBox.classList.remove('hidden');
-      });
-
-      function resetTrackSelectors() {
-        const audioSel = document.getElementById('audioTrackSelect');
-        const subSel = document.getElementById('subtitleTrackSelect');
-        const qSel = document.getElementById('qualitySelect');
-        const note = document.getElementById('trackStatusNote');
-        if (audioSel) audioSel.innerHTML = '<option value="-1">Default (1 track)</option>';
-        if (subSel) subSel.innerHTML = '<option value="-1">Off</option>';
-        if (qSel) qSel.innerHTML = '<option value="-1">Auto</option>';
-        if (note) note.textContent = 'Checking stream language & quality tracks…';
-      }
-
-      function matchesPreferredLang(track, pref) {
+      function matchesLang(track, pref) {
         if (!pref || pref === 'auto') return false;
-        const lang = String(track.lang || track.language || '').toLowerCase();
-        const name = String(track.name || track.label || '').toLowerCase();
-        if (pref === 'hi') return lang.startsWith('hi') || lang === 'hin' || name.includes('hindi') || name.includes('hin');
-        if (pref === 'en') return lang.startsWith('en') || lang === 'eng' || name.includes('english') || name.includes('eng');
+        var l = String(track.lang || track.language || '').toLowerCase();
+        var n = String(track.name || track.label || '').toLowerCase();
+        if (pref === 'hi') return l.indexOf('hi') === 0 || n.indexOf('hindi') >= 0;
+        if (pref === 'en') return l.indexOf('en') === 0 || n.indexOf('english') >= 0;
         return false;
       }
 
-      function syncMediaTracks(hls) {
-        const audioSel = document.getElementById('audioTrackSelect');
-        const subSel = document.getElementById('subtitleTrackSelect');
-        const note = document.getElementById('trackStatusNote');
-        if (!audioSel || !subSel || !note) return;
-
-        const pref = state.preferredLang || 'hi';
-        let audioCount = 0;
-        let subCount = 0;
-
-        if (hls && Array.isArray(hls.audioTracks) && hls.audioTracks.length > 0) {
-          audioCount = hls.audioTracks.length;
-          // Auto-select preferred language if available
-          const matchIdx = hls.audioTracks.findIndex(t => matchesPreferredLang(t, pref));
-          if (matchIdx >= 0 && hls.audioTrack !== matchIdx) {
-            hls.audioTrack = matchIdx;
+      function syncTracks(hls) {
+        var aSel = $('audioTrackSelect');
+        var sSel = $('subtitleTrackSelect');
+        var note = $('trackStatusNote');
+        if (hls && hls.audioTracks && hls.audioTracks.length > 0) {
+          var match = -1;
+          for (var i = 0; i < hls.audioTracks.length; i++) {
+            if (matchesLang(hls.audioTracks[i], state.preferredLang)) { match = i; break; }
           }
-          audioSel.innerHTML = hls.audioTracks.map((t, i) => {
-            const label = t.name || t.lang || `Audio ${i + 1}`;
-            const tag = t.lang && !label.toLowerCase().includes(t.lang.toLowerCase()) ? ` (${t.lang})` : '';
-            return `<option value="${i}" ${i === hls.audioTrack ? 'selected' : ''}>${escapeHtml(label + tag)}</option>`;
-          }).join('');
-        } else if (video.audioTracks && video.audioTracks.length > 0) {
-          const tracks = Array.from(video.audioTracks);
-          audioCount = tracks.length;
-          const matchIdx = tracks.findIndex(t => matchesPreferredLang(t, pref));
-          if (matchIdx >= 0) {
-            tracks.forEach((t, i) => { t.enabled = (i === matchIdx); });
+          if (match >= 0 && hls.audioTrack !== match) hls.audioTrack = match;
+          var ah = '';
+          for (var j = 0; j < hls.audioTracks.length; j++) {
+            var tr = hls.audioTracks[j];
+            ah += '<option value="' + j + '"' + (j === hls.audioTrack ? ' selected' : '') + '>' + esc(tr.name || tr.lang || ('Track ' + (j + 1))) + '</option>';
           }
-          audioSel.innerHTML = tracks.map((t, i) => {
-            const label = t.label || t.language || `Audio ${i + 1}`;
-            return `<option value="${i}" ${t.enabled ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-          }).join('');
+          aSel.innerHTML = ah;
+          note.textContent = hls.audioTracks.length > 1
+            ? hls.audioTracks.length + ' audio tracks available.'
+            : 'Single audio track only (no Hindi/English dub in stream).';
         } else {
-          audioSel.innerHTML = '<option value="-1">Default (1 track)</option>';
+          aSel.innerHTML = '<option value="-1">Default (1)</option>';
+          note.textContent = 'Single audio track only (no Hindi/English dub in stream).';
         }
-
-        if (hls && Array.isArray(hls.subtitleTracks) && hls.subtitleTracks.length > 0) {
-          subCount = hls.subtitleTracks.length;
-          subSel.innerHTML = '<option value="-1">Off</option>' + hls.subtitleTracks.map((t, i) => {
-            const label = t.name || t.lang || `Subtitle ${i + 1}`;
-            return `<option value="${i}" ${i === hls.subtitleTrack ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-          }).join('');
+        if (hls && hls.subtitleTracks && hls.subtitleTracks.length > 0) {
+          var sh = '<option value="-1">Off</option>';
+          for (var k = 0; k < hls.subtitleTracks.length; k++) {
+            var st = hls.subtitleTracks[k];
+            sh += '<option value="' + k + '"' + (k === hls.subtitleTrack ? ' selected' : '') + '>' + esc(st.name || st.lang || ('Sub ' + (k + 1))) + '</option>';
+          }
+          sSel.innerHTML = sh;
         } else {
-          subSel.innerHTML = '<option value="-1">Off (none)</option>';
-        }
-
-        if (audioCount > 1) {
-          note.textContent = `${audioCount} audio tracks available — switch Hindi/English above.`;
-          note.className = 'text-[11px] text-emerald-400 ml-auto';
-        } else {
-          note.textContent = 'This channel broadcasts 1 audio track only (auto-dub not supported).';
-          note.className = 'text-[11px] text-slate-400 ml-auto';
+          sSel.innerHTML = '<option value="-1">Off</option>';
         }
       }
 
-      document.getElementById('prefLangSelect').value = state.preferredLang || 'hi';
-      document.getElementById('prefLangSelect').addEventListener('change', (e) => {
-        state.preferredLang = e.target.value;
-        safeWriteStorage(STORAGE_PREF_LANG_KEY, state.preferredLang);
-        syncMediaTracks(state.hlsInstance);
-        showToast(state.preferredLang === 'auto' ? 'Using stream default audio' : `Preferring ${state.preferredLang === 'hi' ? 'Hindi' : 'English'} when available`);
-      });
-
-      document.getElementById('audioTrackSelect').addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10);
-        if (idx < 0) return;
-        if (state.hlsInstance && Array.isArray(state.hlsInstance.audioTracks)) {
-          state.hlsInstance.audioTrack = idx;
-          showToast(`Audio switched to ${state.hlsInstance.audioTracks[idx].name || 'Track ' + (idx + 1)}`);
-        } else if (video.audioTracks && video.audioTracks.length > idx) {
-          Array.from(video.audioTracks).forEach((t, i) => { t.enabled = (i === idx); });
-          showToast('Audio track switched');
-        }
-      });
-
-      function updateActiveQualityBadge(hls) {
-        const badge = document.getElementById('streamQualityBadge');
-        if (!badge || !hls || !Array.isArray(hls.levels) || hls.levels.length === 0) return;
-        const curIdx = hls.currentLevel >= 0 ? hls.currentLevel : hls.loadLevel;
-        const lvl = hls.levels[curIdx];
+      function updateQBadge(hls) {
+        if (!hls || !hls.levels || !hls.levels.length) return;
+        var idx = hls.currentLevel >= 0 ? hls.currentLevel : hls.loadLevel;
+        var lvl = hls.levels[idx];
         if (lvl && lvl.height) {
-          badge.textContent = hls.autoLevelEnabled ? `Auto (${lvl.height}p)` : `${lvl.height}p`;
+          $('streamQualityBadge').textContent = hls.autoLevelEnabled ? ('Auto (' + lvl.height + 'p)') : (lvl.height + 'p');
         }
       }
 
-      function syncQualityLevels(hls) {
-        const qSel = document.getElementById('qualitySelect');
-        if (!qSel) return;
-        if (!hls || !Array.isArray(hls.levels) || hls.levels.length === 0) {
-          qSel.innerHTML = '<option value="-1">Auto (Single)</option>';
+      function syncLevels(hls) {
+        var qSel = $('qualitySelect');
+        if (!hls || !hls.levels || !hls.levels.length) {
+          qSel.innerHTML = '<option value="-1">Auto</option>';
           return;
         }
-        // Build unique levels sorted high-to-low by resolution & bitrate
-        const sorted = hls.levels
-          .map((lvl, idx) => ({ idx, height: lvl.height || 0, bitrate: lvl.bitrate || 0 }))
-          .sort((a, b) => (b.height - a.height) || (b.bitrate - a.bitrate));
-
-        let targetIdx = -1;
-        if (state.preferredQualityHeight > 0) {
-          const exact = sorted.find(x => x.height === state.preferredQualityHeight);
-          const bestBelow = sorted.find(x => x.height > 0 && x.height <= state.preferredQualityHeight);
-          if (exact) targetIdx = exact.idx;
-          else if (bestBelow) targetIdx = bestBelow.idx;
+        var sorted = [];
+        for (var i = 0; i < hls.levels.length; i++) {
+          sorted.push({ idx: i, h: hls.levels[i].height || 0, b: hls.levels[i].bitrate || 0 });
         }
-        hls.currentLevel = targetIdx;
-
-        qSel.innerHTML = '<option value="-1">Auto (Adaptive)</option>' + sorted.map(item => {
-          const resLabel = item.height ? `${item.height}p` : `Level ${item.idx + 1}`;
-          const mbps = item.bitrate ? ` • ${(item.bitrate / 1000000).toFixed(1)} Mbps` : '';
-          return `<option value="${item.idx}" ${item.idx === targetIdx ? 'selected' : ''}>${escapeHtml(resLabel + mbps)}</option>`;
-        }).join('');
-        updateActiveQualityBadge(hls);
+        sorted.sort(function (a, b) { return (b.h - a.h) || (b.b - a.b); });
+        var target = -1;
+        if (state.preferredHeight > 0) {
+          for (var j = 0; j < sorted.length; j++) {
+            if (sorted[j].h === state.preferredHeight) { target = sorted[j].idx; break; }
+          }
+          if (target === -1) {
+            for (var k = 0; k < sorted.length; k++) {
+              if (sorted[k].h > 0 && sorted[k].h <= state.preferredHeight) { target = sorted[k].idx; break; }
+            }
+          }
+        }
+        hls.currentLevel = target;
+        var html = '<option value="-1">Auto</option>';
+        for (var m = 0; m < sorted.length; m++) {
+          var it = sorted[m];
+          var lbl = (it.h ? (it.h + 'p') : ('L' + (it.idx + 1))) + (it.b ? (' - ' + (it.b / 1000000).toFixed(1) + 'M') : '');
+          html += '<option value="' + it.idx + '"' + (it.idx === target ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+        }
+        qSel.innerHTML = html;
+        updateQBadge(hls);
       }
 
-      document.getElementById('qualitySelect').addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10);
-        if (!state.hlsInstance) {
-          showToast('Quality switching works on adaptive HLS streams.');
-          return;
+      function playChannel(id) {
+        var ch = findById(state.channels, id);
+        if (!ch) return;
+        state.activeChannelId = ch.id;
+        var newRec = [ch.id];
+        for (var i = 0; i < state.recentIds.length; i++) {
+          if (state.recentIds[i] !== ch.id) newRec.push(state.recentIds[i]);
         }
-        if (idx === -1) {
-          state.hlsInstance.currentLevel = -1;
-          state.preferredQualityHeight = -1;
-          safeWriteStorage(STORAGE_QUALITY_KEY, -1);
-          updateActiveQualityBadge(state.hlsInstance);
-          showToast('Quality set to Auto (Adaptive)');
+        state.recentIds = newRec.slice(0, 6);
+        safeSet(KEY_REC, state.recentIds);
+        updateHeader(ch);
+        renderChannels();
+        renderRecent();
+        showOsd(ch);
+
+        addClass(errBox, 'hidden');
+        removeClass(loader, 'hidden');
+        $('audioTrackSelect').innerHTML = '<option value="-1">Default (1)</option>';
+        $('subtitleTrackSelect').innerHTML = '<option value="-1">Off</option>';
+        $('qualitySelect').innerHTML = '<option value="-1">Auto</option>';
+
+        if (state.hlsInstance) {
+          try { state.hlsInstance.destroy(); } catch (e) {}
+          state.hlsInstance = null;
+        }
+        try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+
+        var isHls = ch.url.toLowerCase().indexOf('.m3u8') >= 0;
+        if (isHls && window.Hls && window.Hls.isSupported()) {
+          var hls = new window.Hls({ enableWorker: true });
+          state.hlsInstance = hls;
+          hls.loadSource(ch.url);
+          hls.attachMedia(video);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            addClass(loader, 'hidden');
+            syncTracks(hls);
+            syncLevels(hls);
+            var p = video.play();
+            if (p && p.catch) p.catch(function () {});
+          });
+          hls.on(window.Hls.Events.LEVEL_SWITCHED, function () { updateQBadge(hls); });
+          hls.on(window.Hls.Events.AUDIO_TRACKS_UPDATED, function () { syncTracks(hls); });
+          hls.on(window.Hls.Events.ERROR, function (ev, data) {
+            if (data && data.fatal) {
+              addClass(loader, 'hidden');
+              markHealth(ch.id, false);
+              $('playerErrorTitle').textContent = ch.name + ' could not load';
+              removeClass(errBox, 'hidden');
+            }
+          });
         } else {
-          state.hlsInstance.currentLevel = idx;
-          const lvl = state.hlsInstance.levels[idx];
-          const h = (lvl && lvl.height) ? lvl.height : -1;
-          state.preferredQualityHeight = h;
-          safeWriteStorage(STORAGE_QUALITY_KEY, h);
-          updateActiveQualityBadge(state.hlsInstance);
-          showToast(`Quality locked to ${h > 0 ? h + 'p' : 'Level ' + (idx + 1)}`);
+          video.src = ch.url;
+          var pr = video.play();
+          if (pr && pr.then) {
+            pr.then(function () { addClass(loader, 'hidden'); }).catch(function () { addClass(loader, 'hidden'); });
+          } else {
+            addClass(loader, 'hidden');
+          }
         }
-      });
+      }
 
-      document.getElementById('subtitleTrackSelect').addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10);
-        if (state.hlsInstance && Array.isArray(state.hlsInstance.subtitleTracks)) {
-          state.hlsInstance.subtitleTrack = idx;
-          showToast(idx === -1 ? 'Subtitles off' : `Subtitles: ${state.hlsInstance.subtitleTracks[idx].name || 'On'}`);
-        }
+      video.addEventListener('playing', function () {
+        addClass(loader, 'hidden'); addClass(errBox, 'hidden');
+        markHealth(state.activeChannelId, true);
+      });
+      video.addEventListener('error', function () {
+        addClass(loader, 'hidden');
+        removeClass(errBox, 'hidden');
       });
 
       function stepChannel(delta) {
-        const list = getFilteredChannels();
-        if (list.length === 0) return;
-        const idx = list.findIndex(c => c.id === state.activeChannelId);
-        const nextIdx = (idx + delta + list.length) % list.length;
-        playChannelById(list[nextIdx].id);
+        var list = getFiltered();
+        if (!list.length) return;
+        var idx = findIndexById(list, state.activeChannelId);
+        if (idx < 0) idx = 0;
+        var next = (idx + delta + list.length) % list.length;
+        playChannel(list[next].id);
       }
 
-      function toggleFavorite(id) {
-        const i = state.favorites.indexOf(id);
-        if (i >= 0) {
-          state.favorites.splice(i, 1);
-          showToast('Removed from Favorites');
-        } else {
-          state.favorites.push(id);
-          showToast('Added to Favorites');
-        }
-        safeWriteStorage(STORAGE_FAVS_KEY, state.favorites);
-        const active = state.channels.find(c => c.id === state.activeChannelId);
-        if (active) updateNowPlayingHeader(active);
-        renderChannelList();
+      function toggleFav(id) {
+        var idx = indexOfArr(state.favorites, id);
+        if (idx >= 0) { state.favorites.splice(idx, 1); toast('Removed from Favorites'); }
+        else { state.favorites.push(id); toast('Added to Favorites'); }
+        safeSet(KEY_FAV, state.favorites);
+        var act = findById(state.channels, state.activeChannelId);
+        if (act) updateHeader(act);
+        renderChannels();
       }
 
-      document.getElementById('prevChBtn').addEventListener('click', () => stepChannel(-1));
-      document.getElementById('nextChBtn').addEventListener('click', () => stepChannel(1));
-      document.getElementById('nextOnErrBtn').addEventListener('click', () => stepChannel(1));
-      document.getElementById('retryStreamBtn').addEventListener('click', () => playChannelById(state.activeChannelId));
-      document.getElementById('playPauseBtn').addEventListener('click', () => {
-        if (video.paused) video.play().catch(() => {});
+      $('prevChBtn').addEventListener('click', function () { stepChannel(-1); });
+      $('nextChBtn').addEventListener('click', function () { stepChannel(1); });
+      $('nextOnErrBtn').addEventListener('click', function () { stepChannel(1); });
+      $('retryStreamBtn').addEventListener('click', function () { playChannel(state.activeChannelId); });
+      $('playPauseBtn').addEventListener('click', function () {
+        if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
         else video.pause();
       });
-      document.getElementById('muteBtn').addEventListener('click', () => {
+      $('muteBtn').addEventListener('click', function () {
         video.muted = !video.muted;
-        document.getElementById('muteBtn').textContent = video.muted ? 'Unmute' : 'Mute';
+        $('muteBtn').textContent = video.muted ? 'Unmute' : 'Mute';
       });
-      document.getElementById('favCurrentBtn').addEventListener('click', () => toggleFavorite(state.activeChannelId));
-      document.getElementById('copyUrlBtn').addEventListener('click', () => {
-        const ch = state.channels.find(c => c.id === state.activeChannelId);
-        if (ch) copyText(ch.url, `Copied stream URL for ${ch.name}`);
+      $('favCurrentBtn').addEventListener('click', function () { toggleFav(state.activeChannelId); });
+      $('copyUrlBtn').addEventListener('click', function () {
+        var ch = findById(state.channels, state.activeChannelId);
+        if (ch) copyText(ch.url, 'Stream URL copied');
       });
-      document.getElementById('fsBtn').addEventListener('click', () => {
-        const shell = document.getElementById('playerShell');
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
-        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      $('fsBtn').addEventListener('click', function () {
+        var sh = $('playerShell');
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else if (sh.requestFullscreen) sh.requestFullscreen();
+        else if (sh.webkitRequestFullscreen) sh.webkitRequestFullscreen();
       });
-      document.getElementById('channelSearch').addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        renderChannelList();
+      $('miniGuideBtn').addEventListener('click', function () {
+        var d = $('miniGuideDrawer');
+        if (hasClass(d, 'hidden')) removeClass(d, 'hidden'); else addClass(d, 'hidden');
       });
-      document.getElementById('hideOfflineToggle').addEventListener('change', (e) => {
-        state.hideOffline = e.target.checked;
-        renderChannelList();
+      $('closeMiniGuideBtn').addEventListener('click', function () { addClass($('miniGuideDrawer'), 'hidden'); });
+      $('channelSearch').addEventListener('input', function (e) { state.searchQuery = e.target.value; renderChannels(); });
+      $('hideOfflineToggle').addEventListener('change', function (e) { state.hideOffline = e.target.checked; renderChannels(); });
+
+      $('prefLangSelect').value = state.preferredLang;
+      $('prefLangSelect').addEventListener('change', function (e) {
+        state.preferredLang = e.target.value;
+        safeSet(KEY_LANG, state.preferredLang);
+        syncTracks(state.hlsInstance);
       });
-      document.getElementById('miniGuideBtn').addEventListener('click', () => {
-        document.getElementById('miniGuideDrawer').classList.toggle('hidden');
+      $('audioTrackSelect').addEventListener('change', function (e) {
+        var idx = parseInt(e.target.value, 10);
+        if (idx >= 0 && state.hlsInstance) state.hlsInstance.audioTrack = idx;
       });
-      document.getElementById('closeMiniGuideBtn').addEventListener('click', () => {
-        document.getElementById('miniGuideDrawer').classList.add('hidden');
+      $('subtitleTrackSelect').addEventListener('change', function (e) {
+        var idx = parseInt(e.target.value, 10);
+        if (state.hlsInstance) state.hlsInstance.subtitleTrack = idx;
+      });
+      $('qualitySelect').addEventListener('change', function (e) {
+        var idx = parseInt(e.target.value, 10);
+        if (!state.hlsInstance) return;
+        state.hlsInstance.currentLevel = idx;
+        if (idx === -1) {
+          state.preferredHeight = -1;
+        } else {
+          var lvl = state.hlsInstance.levels[idx];
+          state.preferredHeight = (lvl && lvl.height) ? lvl.height : -1;
+        }
+        safeSet(KEY_Q, state.preferredHeight);
+        updateQBadge(state.hlsInstance);
       });
 
-      let digitBuf = '';
-      let digitTimer = null;
-      function handleDigitJump(digit) {
-        digitBuf = (digitBuf + digit).slice(-3);
-        const osd = document.getElementById('digitJumpOsd');
-        osd.textContent = `CH ${digitBuf}`;
-        osd.classList.remove('hidden');
-        if (digitTimer) clearTimeout(digitTimer);
-        digitTimer = setTimeout(() => {
-          const num = parseInt(digitBuf, 10);
-          osd.classList.add('hidden');
-          digitBuf = '';
-          if (num >= 1 && num <= state.channels.length) {
-            playChannelById(state.channels[num - 1].id);
-          } else {
-            showToast(`Channel ${num} not found (1–${state.channels.length})`);
-          }
-        }, 900);
-      }
-
-      // Global TV remote / keyboard shortcuts
-      document.addEventListener('keydown', (e) => {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      // Remote / Keyboard shortcuts
+      var digitBuf = '';
+      var digitTimer = null;
+      document.addEventListener('keydown', function (e) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        if (state.activeTab === 'live') {
-          if (e.key === 'PageDown' || e.key === ']') { e.preventDefault(); stepChannel(1); }
-          if (e.key === 'PageUp' || e.key === '[') { e.preventDefault(); stepChannel(-1); }
-          if (e.key.toLowerCase() === 'm') { video.muted = !video.muted; document.getElementById('muteBtn').textContent = video.muted ? 'Unmute' : 'Mute'; }
-          if (e.key.toLowerCase() === 'f') { document.getElementById('fsBtn').click(); }
-          if (e.key.toLowerCase() === 'g') { document.getElementById('miniGuideDrawer').classList.toggle('hidden'); }
-          if (/^[0-9]$/.test(e.key)) { handleDigitJump(e.key); }
+        if (state.activeTab !== 'live') return;
+        var k = e.key || '';
+        var c = e.keyCode;
+        if (c === 34 || k === ']' || c === 427) { e.preventDefault(); stepChannel(1); }
+        else if (c === 33 || k === '[' || c === 428) { e.preventDefault(); stepChannel(-1); }
+        else if (k === 'm' || k === 'M') { video.muted = !video.muted; $('muteBtn').textContent = video.muted ? 'Unmute' : 'Mute'; }
+        else if (k === 'f' || k === 'F') { $('fsBtn').click(); }
+        else if (k === 'g' || k === 'G') { $('miniGuideBtn').click(); }
+        else if (c >= 48 && c <= 57) {
+          digitBuf = (digitBuf + String(c - 48)).slice(-3);
+          var osd = $('digitJumpOsd');
+          osd.textContent = 'CH ' + digitBuf;
+          removeClass(osd, 'hidden');
+          if (digitTimer) clearTimeout(digitTimer);
+          digitTimer = setTimeout(function () {
+            var num = parseInt(digitBuf, 10);
+            digitBuf = '';
+            addClass(osd, 'hidden');
+            if (num >= 1 && num <= state.channels.length) playChannel(state.channels[num - 1].id);
+            else toast('Channel ' + num + ' not found');
+          }, 900);
         }
       });
 
-      // --- M3U PLAYLIST PARSER & IMPORTER ---
+      // M3U Parser using XMLHttpRequest (webOS old Chromium safe)
       function parseM3u(text, sourceLabel) {
-        const lines = text.split(/\r?\n/);
-        const parsed = [];
-        let pendingMeta = null;
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
+        var lines = text.split(/\r?\n/);
+        var parsed = [];
+        var meta = null;
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
           if (!line) continue;
-          if (line.startsWith('#EXTINF')) {
-            const nameMatch = line.split(',');
-            const rawName = nameMatch.length > 1 ? nameMatch.slice(1).join(',').trim() : 'Channel';
-            const grpMatch = line.match(/group-title="([^"]+)"/i);
-            const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
-            const cat = grpMatch ? grpMatch[1].split(';')[0].trim() : 'Imported';
-            const qMatch = rawName.match(/\b(1080p|720p|480p|HD|SD|4K)\b/i);
-            pendingMeta = {
-              name: rawName.replace(/\(.*?\)/g, '').trim() || rawName,
-              category: cat || 'Imported',
-              quality: qMatch ? qMatch[1] : 'Live',
-              logo: logoMatch && /^https:\/\//i.test(logoMatch[1]) ? logoMatch[1] : ''
+          if (line.indexOf('#EXTINF') === 0) {
+            var comma = line.lastIndexOf(',');
+            var rawName = comma >= 0 ? line.slice(comma + 1).replace(/^\s+|\s+$/g, '') : 'Channel';
+            var grp = line.match(/group-title="([^"]+)"/i);
+            var lg = line.match(/tvg-logo="([^"]+)"/i);
+            var qm = rawName.match(/\b(1080p|720p|480p|HD|SD|4K)\b/i);
+            meta = {
+              name: rawName.replace(/\(.*?\)/g, '').replace(/^\s+|\s+$/g, '') || rawName,
+              category: grp ? grp[1].split(';')[0] : 'Imported',
+              quality: qm ? qm[1] : 'Live',
+              logo: (lg && lg[1].indexOf('https://') === 0) ? lg[1] : ''
             };
-          } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
-            const meta = pendingMeta || { name: `Stream ${parsed.length + 1}`, category: 'Imported', quality: 'Live' };
+          } else if (line.indexOf('#') !== 0 && (line.indexOf('https://') === 0 || line.indexOf('http://') === 0)) {
+            var m = meta || { name: 'Stream ' + (parsed.length + 1), category: 'Imported', quality: 'Live', logo: '' };
             parsed.push({
-              id: 'm3u-' + Math.random().toString(36).slice(2, 9),
-              name: meta.name,
-              category: meta.category,
-              quality: meta.quality,
+              id: 'm3u-' + i + '-' + Math.floor(Math.random() * 10000),
+              name: m.name,
+              category: m.category,
+              quality: m.quality,
+              logo: m.logo,
               url: line,
-              logo: meta.logo || '',
-              source: sourceLabel || 'M3U Playlist'
+              source: sourceLabel || 'M3U'
             });
-            pendingMeta = null;
+            meta = null;
           }
         }
         return parsed;
       }
 
-      async function loadM3uFromUrl(url, opts) {
-        const isSilent = opts && opts.silent;
-        const statusEl = document.getElementById('m3uStatus');
-        const syncEl = document.getElementById('autoSyncStatus');
-        if (!url || !/^https:\/\//i.test(url)) {
-          if (!isSilent) {
-            statusEl.textContent = 'Please enter a valid https:// M3U playlist URL.';
-            statusEl.className = 'text-xs text-amber-400';
+      function loadM3u(url, silent) {
+        var st = $('m3uStatus');
+        var sy = $('autoSyncStatus');
+        removeClass(sy, 'hidden');
+        sy.textContent = 'Syncing full India channel list...';
+        st.textContent = 'Loading playlist...';
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.timeout = 15000;
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            var items = parseM3u(xhr.responseText || '', 'iptv-org India');
+            if (items.length > 0) {
+              state.channels = items;
+              state.selectedCategory = 'All';
+              safeSet(KEY_CH, state.channels);
+              renderCats();
+              renderChannels();
+              st.textContent = 'Loaded ' + items.length + ' channels.';
+              sy.textContent = 'Synced ' + items.length + ' public Indian channels.';
+              sy.style.color = '#34d399';
+              if (!silent) toast('Loaded ' + items.length + ' channels');
+              return;
+            }
           }
-          return;
-        }
-        statusEl.textContent = 'Loading full playlist…';
-        statusEl.className = 'text-xs text-sky-300';
-        if (syncEl) {
-          syncEl.textContent = 'Syncing full India channel list…';
-          syncEl.className = 'text-[11px] text-sky-300 mb-2 px-0.5';
-        }
-        try {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          const items = parseM3u(text, 'iptv-org India');
-          if (items.length === 0) throw new Error('No playable http/https stream entries found.');
-          state.channels = items;
-          state.selectedCategory = 'All';
-          if (!state.channels.some(c => c.id === state.activeChannelId)) {
-            state.activeChannelId = state.channels[0].id;
-            updateNowPlayingHeader(state.channels[0]);
-          }
-          safeWriteStorage(STORAGE_CHANNELS_KEY, state.channels);
-          renderCategoryPills();
-          renderChannelList();
-          statusEl.textContent = `Loaded all ${state.channels.length} channels successfully. Go to Live TV tab to watch.`;
-          statusEl.className = 'text-xs text-emerald-400';
-          if (syncEl) {
-            syncEl.textContent = `Synced ${state.channels.length} public Indian channels.`;
-            syncEl.className = 'text-[11px] text-emerald-400 mb-2 px-0.5';
-          }
-          if (!isSilent) showToast(`Imported ${state.channels.length} channels`);
-        } catch (err) {
-          statusEl.textContent = `Could not load URL directly (${err.message}). If blocked, paste the raw M3U text below instead.`;
-          statusEl.className = 'text-xs text-amber-400';
-          if (syncEl) {
-            syncEl.textContent = isSilent
-              ? 'Using starter list (tap ↻ Sync or paste M3U in Playlists).'
-              : `Sync failed (${err.message}). Try pasting M3U in Playlists.`;
-            syncEl.className = 'text-[11px] text-amber-400 mb-2 px-0.5';
-          }
-        }
+          sy.textContent = 'Using starter list (tap Sync All or paste M3U).';
+          sy.style.color = '#fbbf24';
+          st.textContent = 'Could not load URL (HTTP ' + xhr.status + '). Paste raw M3U below.';
+        };
+        xhr.onerror = xhr.ontimeout = function () {
+          sy.textContent = 'Using starter list (Sync blocked or offline).';
+          sy.style.color = '#fbbf24';
+          st.textContent = 'URL load failed. Paste raw M3U text below.';
+        };
+        xhr.send();
       }
 
-      document.getElementById('loadM3uUrlBtn').addEventListener('click', () => {
-        loadM3uFromUrl(document.getElementById('m3uUrlInput').value.trim());
-      });
-      document.getElementById('quickLoadIndiaBtn').addEventListener('click', () => {
-        document.getElementById('m3uUrlInput').value = DEFAULT_INDIA_M3U;
-        loadM3uFromUrl(DEFAULT_INDIA_M3U);
-      });
-      document.getElementById('syncIndiaBtn').addEventListener('click', () => {
-        document.getElementById('m3uUrlInput').value = DEFAULT_INDIA_M3U;
-        loadM3uFromUrl(DEFAULT_INDIA_M3U);
-      });
-      document.getElementById('parseRawM3uBtn').addEventListener('click', () => {
-        const raw = document.getElementById('rawM3uInput').value.trim();
-        const items = parseM3u(raw, 'Pasted M3U');
-        if (items.length === 0) {
-          showToast('No valid stream URLs found in pasted text');
-          return;
-        }
+      $('syncIndiaBtn').addEventListener('click', function () { loadM3u(DEFAULT_INDIA_M3U, false); });
+      $('quickLoadIndiaBtn').addEventListener('click', function () { $('m3uUrlInput').value = DEFAULT_INDIA_M3U; loadM3u(DEFAULT_INDIA_M3U, false); });
+      $('loadM3uUrlBtn').addEventListener('click', function () { loadM3u($('m3uUrlInput').value, false); });
+      $('parseRawM3uBtn').addEventListener('click', function () {
+        var items = parseM3u($('rawM3uInput').value || '', 'Pasted M3U');
+        if (!items.length) { toast('No valid stream URLs found'); return; }
         state.channels = items.concat(state.channels);
-        safeWriteStorage(STORAGE_CHANNELS_KEY, state.channels);
-        renderCategoryPills();
-        renderChannelList();
-        showToast(`Imported ${items.length} channels`);
+        safeSet(KEY_CH, state.channels);
+        renderCats(); renderChannels();
+        toast('Imported ' + items.length + ' channels');
         switchTab('live');
       });
-
-      document.getElementById('addChannelForm').addEventListener('submit', (e) => {
+      $('addChannelForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const name = document.getElementById('newChName').value.trim();
-        const category = document.getElementById('newChCategory').value;
-        const quality = document.getElementById('newChQuality').value.trim() || 'Live';
-        const url = document.getElementById('newChUrl').value.trim();
-        if (!name || !url) return;
-        const ch = {
-          id: 'custom-' + Date.now(),
-          name,
-          category,
-          quality,
-          url,
+        var ch = {
+          id: 'c-' + (new Date().getTime()),
+          name: $('newChName').value,
+          category: $('newChCategory').value,
+          quality: $('newChQuality').value || 'HD',
+          url: $('newChUrl').value,
+          logo: '',
           source: 'Custom'
         };
         state.channels.unshift(ch);
-        safeWriteStorage(STORAGE_CHANNELS_KEY, state.channels);
+        safeSet(KEY_CH, state.channels);
         e.target.reset();
-        renderCategoryPills();
-        renderChannelList();
-        playChannelById(ch.id);
+        renderCats(); renderChannels();
+        playChannel(ch.id);
         switchTab('live');
-        showToast(`Added ${ch.name}`);
       });
-
-      document.getElementById('exportM3uBtn').addEventListener('click', () => {
-        const lines = ['#EXTM3U'];
-        state.channels.forEach(ch => {
-          lines.push(`#EXTINF:-1 group-title="${ch.category || 'General'}",${ch.name}`);
-          lines.push(ch.url);
-        });
-        const content = lines.join('\n');
-        copyText(content, 'M3U playlist copied to clipboard!');
+      $('exportM3uBtn').addEventListener('click', function () {
+        var out = '#EXTM3U\n';
+        for (var i = 0; i < state.channels.length; i++) {
+          var c = state.channels[i];
+          out += '#EXTINF:-1 group-title="' + (c.category || 'General') + '",' + c.name + '\n' + c.url + '\n';
+        }
+        copyText(out, 'Playlist copied!');
       });
-
-      document.getElementById('resetChannelsBtn').addEventListener('click', () => {
+      $('resetChannelsBtn').addEventListener('click', function () {
         state.channels = STARTER_CHANNELS.slice();
         state.selectedCategory = 'All';
-        safeWriteStorage(STORAGE_CHANNELS_KEY, state.channels);
-        renderCategoryPills();
-        renderChannelList();
-        playChannelById(state.channels[0].id);
-        showToast('Starter Indian channel list restored');
+        safeSet(KEY_CH, state.channels);
+        renderCats(); renderChannels();
+        playChannel(state.channels[0].id);
+        toast('Starter list restored');
       });
 
-      // --- SATELLITE DISH ALIGNMENT CALCULATOR ---
-      function deg2rad(d) { return d * Math.PI / 180; }
-      function rad2deg(r) { return r * 180 / Math.PI; }
-
-      function cardinalLabel(az) {
-        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-        return dirs[Math.round(az / 45) % 8];
+      // Satellite Calculator
+      function d2r(d) { return d * Math.PI / 180; }
+      function r2d(r) { return r * 180 / Math.PI; }
+      function updateCalc() {
+        var latD = parseFloat($('calcLat').value);
+        var lonD = parseFloat($('calcLon').value);
+        var satD = parseFloat($('calcSatLon').value);
+        if (isNaN(latD) || isNaN(lonD) || isNaN(satD)) return;
+        var lat = d2r(latD);
+        var dLon = d2r(satD - lonD);
+        var azRad = Math.atan2(-Math.tan(dLon), Math.sin(lat));
+        var az = (180 + r2d(azRad) + 360) % 360;
+        var cosG = Math.cos(lat) * Math.cos(dLon);
+        var el = r2d(Math.atan((cosG - 1 / 6.6107) / Math.sqrt(Math.max(1e-9, 1 - cosG * cosG))));
+        var skew = -r2d(Math.atan2(Math.sin(dLon), Math.tan(lat)));
+        state.targetAzimuth = az;
+        $('resAzimuth').textContent = az.toFixed(1) + '\u00B0';
+        $('resElevation').textContent = el.toFixed(1) + '\u00B0';
+        $('resSkew').textContent = skew.toFixed(1) + '\u00B0';
+        $('azimuthArrow').setAttribute('transform', 'rotate(' + az.toFixed(1) + ' 110 110)');
+        var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        var dir = dirs[Math.round(az / 45) % 8];
+        $('compassCaption').textContent = 'Point dish toward ' + dir + ' (~' + az.toFixed(1) + '\u00B0) at ' + el.toFixed(1) + '\u00B0 elevation';
       }
-
-      function updateDishCalc() {
-        const latDeg = parseFloat(document.getElementById('calcLat').value);
-        const lonDeg = parseFloat(document.getElementById('calcLon').value);
-        const satLonDeg = parseFloat(document.getElementById('calcSatLon').value);
-        if (isNaN(latDeg) || isNaN(lonDeg) || isNaN(satLonDeg)) return;
-
-        const lat = deg2rad(latDeg);
-        const dLon = deg2rad(satLonDeg - lonDeg);
-        const rGeo = 6.6107; // 42164 / 6378.14
-
-        // Azimuth (True North reference; satellite east of observer gives SE < 180 deg)
-        const azRad = Math.atan2(-Math.tan(dLon), Math.sin(lat));
-        let azimuth = (180 + rad2deg(azRad) + 360) % 360;
-        if (azimuth < 0) azimuth += 360;
-        if (azimuth >= 360) azimuth -= 360;
-
-        // Elevation
-        const cosGamma = Math.cos(lat) * Math.cos(dLon);
-        const elRad = Math.atan((cosGamma - 1 / rGeo) / Math.sqrt(Math.max(1e-9, 1 - cosGamma * cosGamma)));
-        const elevation = rad2deg(elRad);
-
-        // LNB Skew (Polarization tilt)
-        const skewRad = Math.atan2(Math.sin(dLon), Math.tan(lat));
-        const skew = -rad2deg(skewRad);
-
-        state.targetAzimuth = azimuth;
-        document.getElementById('resAzimuth').textContent = `${azimuth.toFixed(1)}°`;
-        document.getElementById('resElevation').textContent = `${elevation.toFixed(1)}°`;
-        document.getElementById('resSkew').textContent = `${skew.toFixed(1)}°`;
-        document.getElementById('azimuthArrow').setAttribute('transform', `rotate(${azimuth.toFixed(1)} 110 110)`);
-        document.getElementById('compassCaption').textContent = `Point dish toward ${cardinalLabel(azimuth)} (~${azimuth.toFixed(1)}°) at ${elevation.toFixed(1)}° elevation`;
-      }
-
-      document.getElementById('cityPreset').addEventListener('change', (e) => {
-        const [lat, lon] = e.target.value.split(',');
-        document.getElementById('calcLat').value = lat;
-        document.getElementById('calcLon').value = lon;
-        updateDishCalc();
+      $('cityPreset').addEventListener('change', function (e) {
+        var p = e.target.value.split(',');
+        $('calcLat').value = p[0]; $('calcLon').value = p[1]; updateCalc();
       });
-      document.getElementById('satPreset').addEventListener('change', (e) => {
-        document.getElementById('calcSatLon').value = e.target.value;
-        updateDishCalc();
+      $('satPreset').addEventListener('change', function (e) { $('calcSatLon').value = e.target.value; updateCalc(); });
+      $('calcLat').addEventListener('input', updateCalc);
+      $('calcLon').addEventListener('input', updateCalc);
+      $('calcSatLon').addEventListener('input', updateCalc);
+      $('useGpsBtn').addEventListener('click', function () {
+        if (!navigator.geolocation) { toast('GPS not available'); return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          $('calcLat').value = pos.coords.latitude.toFixed(4);
+          $('calcLon').value = pos.coords.longitude.toFixed(4);
+          updateCalc(); toast('GPS updated');
+        }, function () { toast('GPS permission denied'); });
       });
-      ['calcLat', 'calcLon', 'calcSatLon'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateDishCalc);
-      });
-      let audioCtx = null;
-      let lastBeepTs = 0;
-      function playLockBeep() {
-        const now = Date.now();
-        if (!state.compassBeep || now - lastBeepTs < 900) return;
-        lastBeepTs = now;
+
+      // Live Compass
+      var audioCtx = null, lastBeep = 0;
+      function beep() {
+        var now = new Date().getTime();
+        if (!state.compassBeep || now - lastBeep < 900) return;
+        lastBeep = now;
         try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.frequency.value = 1100;
-          gain.gain.value = 0.08;
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.12);
-        } catch (e) { /* audio blocked */ }
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = audioCtx || new Ctx();
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.frequency.value = 1100; g.gain.value = 0.08;
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+        } catch (e) {}
       }
-
-      function onDeviceOrientation(e) {
+      function onOrient(e) {
         if (!state.compassActive) return;
-        let heading = null;
-        if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
-        else if (typeof e.alpha === 'number') heading = (360 - e.alpha) % 360;
-        const readout = document.getElementById('liveCompassReadout');
-        const arrow = document.getElementById('azimuthArrow');
-        if (heading === null) {
-          readout.textContent = 'Compass sensor unavailable on this device/browser.';
-          return;
-        }
-        const rel = ((state.targetAzimuth - heading) % 360 + 360) % 360;
-        const diff = rel > 180 ? rel - 360 : rel;
-        arrow.setAttribute('transform', `rotate(${rel.toFixed(1)} 110 110)`);
-        const aligned = Math.abs(diff) <= 5;
-        if (aligned) {
-          readout.textContent = `LOCKED! Heading ${heading.toFixed(0)}° matches target ${state.targetAzimuth.toFixed(0)}°`;
-          readout.className = 'text-[11px] text-emerald-400 font-bold mt-1.5 text-center';
-          playLockBeep();
+        var h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : (typeof e.alpha === 'number' ? (360 - e.alpha) % 360 : null);
+        if (h === null) { $('liveCompassReadout').textContent = 'Compass sensor unavailable.'; return; }
+        var rel = ((state.targetAzimuth - h) % 360 + 360) % 360;
+        var diff = rel > 180 ? rel - 360 : rel;
+        $('azimuthArrow').setAttribute('transform', 'rotate(' + rel.toFixed(1) + ' 110 110)');
+        if (Math.abs(diff) <= 5) {
+          $('liveCompassReadout').textContent = 'LOCKED! Heading ' + h.toFixed(0) + '\u00B0';
+          $('liveCompassReadout').style.color = '#34d399';
+          beep();
         } else {
-          const turn = diff > 0 ? `Turn RIGHT ${Math.abs(diff).toFixed(0)}°` : `Turn LEFT ${Math.abs(diff).toFixed(0)}°`;
-          readout.textContent = `Heading ${heading.toFixed(0)}° • ${turn} to target`;
-          readout.className = 'text-[11px] text-amber-300 font-medium mt-1.5 text-center';
+          $('liveCompassReadout').textContent = 'Heading ' + h.toFixed(0) + '\u00B0 - Turn ' + (diff > 0 ? 'RIGHT ' : 'LEFT ') + Math.abs(diff).toFixed(0) + '\u00B0';
+          $('liveCompassReadout').style.color = '#fcd34d';
         }
       }
-
-      document.getElementById('liveCompassBtn').addEventListener('click', () => {
-        const btn = document.getElementById('liveCompassBtn');
-        const readout = document.getElementById('liveCompassReadout');
+      $('liveCompassBtn').addEventListener('click', function () {
         if (state.compassActive) {
           state.compassActive = false;
-          window.removeEventListener('deviceorientation', onDeviceOrientation);
-          btn.textContent = 'Start Live Compass';
-          updateDishCalc();
-          readout.textContent = 'Live compass stopped. Showing static true-North angle.';
-          readout.className = 'text-[11px] text-slate-400 mt-1.5 text-center';
+          window.removeEventListener('deviceorientation', onOrient);
+          $('liveCompassBtn').textContent = 'Start Live Compass';
+          updateCalc();
           return;
         }
-        const startListen = () => {
+        function start() {
           state.compassActive = true;
-          btn.textContent = 'Stop Live Compass';
-          window.addEventListener('deviceorientation', onDeviceOrientation);
-          readout.textContent = 'Move your phone flat to detect heading…';
-        };
+          $('liveCompassBtn').textContent = 'Stop Live Compass';
+          window.addEventListener('deviceorientation', onOrient);
+        }
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          DeviceOrientationEvent.requestPermission().then(res => {
-            if (res === 'granted') startListen();
-            else showToast('Compass permission denied.');
-          }).catch(() => showToast('Compass permission unavailable.'));
-        } else if (typeof DeviceOrientationEvent !== 'undefined') {
-          startListen();
-        } else {
-          readout.textContent = 'Live compass sensor not supported on this device.';
-        }
+          DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') start(); }).catch(function () {});
+        } else if (typeof DeviceOrientationEvent !== 'undefined') start();
+        else toast('Compass not supported on this device');
       });
-
-      document.getElementById('compassBeepBtn').addEventListener('click', () => {
+      $('compassBeepBtn').addEventListener('click', function () {
         state.compassBeep = !state.compassBeep;
-        document.getElementById('compassBeepBtn').textContent = state.compassBeep ? 'Beep: On' : 'Beep: Off';
-        if (state.compassBeep) playLockBeep();
+        $('compassBeepBtn').textContent = state.compassBeep ? 'Beep: On' : 'Beep: Off';
+        if (state.compassBeep) beep();
       });
 
-      document.getElementById('useGpsBtn').addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          showToast('GPS not supported in this browser.');
-          return;
+      // Transponder Manager
+      function renderTps() {
+        var q = ($('tpSearch').value || '').toLowerCase();
+        var pf = $('tpPolFilter').value;
+        var ff = $('tpFormatFilter').value;
+        var html = '';
+        for (var i = 0; i < state.tps.length; i++) {
+          var tp = state.tps[i];
+          if (pf !== 'ALL' && tp.pol !== pf) continue;
+          if (ff !== 'ALL' && tp.format !== ff) continue;
+          if (q && String(tp.freq).indexOf(q) === -1 && (tp.sat || '').toLowerCase().indexOf(q) === -1 && (tp.notes || '').toLowerCase().indexOf(q) === -1) continue;
+          html += '<tr>' +
+            '<td>' + esc(tp.sat) + '</td>' +
+            '<td><strong>' + esc(tp.freq) + '</strong></td>' +
+            '<td class="' + (tp.pol === 'V' ? 'pol-v' : 'pol-h') + '">' + esc(tp.pol) + '</td>' +
+            '<td>' + esc(tp.sr) + '</td>' +
+            '<td>' + esc(tp.fec) + '</td>' +
+            '<td>' + esc(tp.format) + '</td>' +
+            '<td>' + esc(tp.notes || '-') + '</td>' +
+            '<td><button class="tp-cp" data-id="' + esc(tp.id) + '" style="padding:3px 6px;font-size:11px;">Copy</button> <button class="tp-ed" data-id="' + esc(tp.id) + '" style="padding:3px 6px;font-size:11px;">Edit</button> <button class="tp-dl btn-red" data-id="' + esc(tp.id) + '" style="padding:3px 6px;font-size:11px;">Del</button></td>' +
+          '</tr>';
         }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            document.getElementById('calcLat').value = pos.coords.latitude.toFixed(4);
-            document.getElementById('calcLon').value = pos.coords.longitude.toFixed(4);
-            updateDishCalc();
-            showToast('Updated coordinates from GPS');
-          },
-          () => showToast('Location permission denied — select a city preset instead.')
-        );
-      });
-
-      // --- TRANSPONDER MANAGER ---
-      function renderTpTable() {
-        const body = document.getElementById('tpTableBody');
-        const q = document.getElementById('tpSearch').value.trim().toLowerCase();
-        const polF = document.getElementById('tpPolFilter').value;
-        const fmtF = document.getElementById('tpFormatFilter').value;
-
-        const filtered = state.tps.filter(tp => {
-          const matchPol = polF === 'ALL' || tp.pol === polF;
-          const matchFmt = fmtF === 'ALL' || tp.format === fmtF;
-          const matchQ = !q ||
-            String(tp.freq).includes(q) ||
-            (tp.sat || '').toLowerCase().includes(q) ||
-            (tp.notes || '').toLowerCase().includes(q);
-          return matchPol && matchFmt && matchQ;
-        });
-
-        if (filtered.length === 0) {
-          body.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">No transponders match this filter.</td></tr>`;
-          return;
+        $('tpTableBody').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:#94a3b8;">No matching transponders.</td></tr>';
+        var cps = document.querySelectorAll('.tp-cp');
+        for (var a = 0; a < cps.length; a++) {
+          (function (b) {
+            b.addEventListener('click', function () {
+              var tp = findById(state.tps, b.getAttribute('data-id'));
+              if (tp) copyText(tp.sat + ' | ' + tp.freq + ' MHz | ' + tp.pol + ' | SR ' + tp.sr + ' | FEC ' + tp.fec, 'TP copied');
+            });
+          })(cps[a]);
         }
-
-        body.innerHTML = filtered.map(tp => `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-3 font-medium text-white whitespace-nowrap">${escapeHtml(tp.sat)}</td>
-            <td class="py-2.5 px-3 font-bold text-sky-300 tabular-nums">${escapeHtml(tp.freq)}</td>
-            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${tp.pol === 'V' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHtml(tp.pol)}</span></td>
-            <td class="py-2.5 px-3 tabular-nums text-slate-200">${escapeHtml(tp.sr)}</td>
-            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(tp.fec || '3/4')}</td>
-            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(tp.lnb || '9750/10600')}</td>
-            <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(tp.format)}</td>
-            <td class="py-2.5 px-3 text-slate-400">${escapeHtml(tp.notes || '—')}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-              <button class="tp-copy-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-id="${escapeHtml(tp.id)}">Copy</button>
-              <button class="tp-edit-btn px-2 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 text-[11px] text-sky-300" data-id="${escapeHtml(tp.id)}">Edit</button>
-              <button class="tp-del-btn px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-300" data-id="${escapeHtml(tp.id)}">Del</button>
-            </td>
-          </tr>
-        `).join('');
-
-        body.querySelectorAll('.tp-copy-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const tp = state.tps.find(x => x.id === btn.getAttribute('data-id'));
-            if (tp) copyText(`${tp.sat} | Freq: ${tp.freq} MHz | Pol: ${tp.pol} | SR: ${tp.sr} KS/s | FEC: ${tp.fec} | LNB: ${tp.lnb}`, `Copied TP ${tp.freq}/${tp.pol}/${tp.sr}`);
-          });
-        });
-
-        body.querySelectorAll('.tp-edit-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const tp = state.tps.find(x => x.id === btn.getAttribute('data-id'));
-            if (!tp) return;
-            document.getElementById('tpEditId').value = tp.id;
-            document.getElementById('tpSat').value = tp.sat;
-            document.getElementById('tpFreq').value = tp.freq;
-            document.getElementById('tpPol').value = tp.pol;
-            document.getElementById('tpSr').value = tp.sr;
-            document.getElementById('tpFec').value = tp.fec;
-            document.getElementById('tpFormat').value = tp.format;
-            document.getElementById('tpNotes').value = tp.notes || '';
-            document.getElementById('tpSubmitBtn').textContent = 'Save TP';
-          });
-        });
-
-        body.querySelectorAll('.tp-del-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-id');
-            state.tps = state.tps.filter(x => x.id !== id);
-            safeWriteStorage(STORAGE_TPS_KEY, state.tps);
-            renderTpTable();
-            showToast('Transponder removed');
-          });
-        });
+        var eds = document.querySelectorAll('.tp-ed');
+        for (var e = 0; e < eds.length; e++) {
+          (function (b) {
+            b.addEventListener('click', function () {
+              var tp = findById(state.tps, b.getAttribute('data-id'));
+              if (!tp) return;
+              $('tpEditId').value = tp.id; $('tpSat').value = tp.sat; $('tpFreq').value = tp.freq;
+              $('tpPol').value = tp.pol; $('tpSr').value = tp.sr; $('tpFec').value = tp.fec;
+              $('tpFormat').value = tp.format; $('tpNotes').value = tp.notes || '';
+              $('tpSubmitBtn').textContent = 'Save TP';
+            });
+          })(eds[e]);
+        }
+        var dls = document.querySelectorAll('.tp-dl');
+        for (var d = 0; d < dls.length; d++) {
+          (function (b) {
+            b.addEventListener('click', function () {
+              var id = b.getAttribute('data-id');
+              var next = [];
+              for (var n = 0; n < state.tps.length; n++) { if (state.tps[n].id !== id) next.push(state.tps[n]); }
+              state.tps = next;
+              safeSet(KEY_TP, state.tps);
+              renderTps(); toast('TP removed');
+            });
+          })(dls[d]);
+        }
       }
 
-      document.getElementById('tpForm').addEventListener('submit', (e) => {
+      $('tpForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        const editId = document.getElementById('tpEditId').value;
-        const entry = {
-          id: editId || 'tp-' + Date.now(),
-          sat: document.getElementById('tpSat').value.trim(),
-          freq: parseInt(document.getElementById('tpFreq').value, 10),
-          pol: document.getElementById('tpPol').value,
-          sr: parseInt(document.getElementById('tpSr').value, 10),
-          fec: document.getElementById('tpFec').value.trim() || '3/4',
-          lnb: '9750/10600',
-          format: document.getElementById('tpFormat').value,
-          notes: document.getElementById('tpNotes').value.trim()
+        var eid = $('tpEditId').value;
+        var ent = {
+          id: eid || 'tp-' + (new Date().getTime()),
+          sat: $('tpSat').value, freq: parseInt($('tpFreq').value, 10), pol: $('tpPol').value,
+          sr: parseInt($('tpSr').value, 10), fec: $('tpFec').value || '3/4',
+          format: $('tpFormat').value, notes: $('tpNotes').value
         };
-        if (editId) {
-          state.tps = state.tps.map(x => x.id === editId ? entry : x);
-          showToast(`Updated TP ${entry.freq}/${entry.pol}/${entry.sr}`);
+        if (eid) {
+          for (var i = 0; i < state.tps.length; i++) { if (state.tps[i].id === eid) state.tps[i] = ent; }
+          toast('TP updated');
         } else {
-          state.tps.unshift(entry);
-          showToast(`Added TP ${entry.freq}/${entry.pol}/${entry.sr}`);
+          state.tps.unshift(ent); toast('TP added');
         }
-        safeWriteStorage(STORAGE_TPS_KEY, state.tps);
-        document.getElementById('tpEditId').value = '';
-        document.getElementById('tpFreq').value = '';
-        document.getElementById('tpNotes').value = '';
-        document.getElementById('tpSubmitBtn').textContent = 'Add TP';
-        renderTpTable();
+        safeSet(KEY_TP, state.tps);
+        $('tpEditId').value = ''; $('tpFreq').value = ''; $('tpNotes').value = ''; $('tpSubmitBtn').textContent = 'Add TP';
+        renderTps();
       });
+      $('tpSearch').addEventListener('input', renderTps);
+      $('tpPolFilter').addEventListener('change', renderTps);
+      $('tpFormatFilter').addEventListener('change', renderTps);
+      $('exportTpBtn').addEventListener('click', function () { copyText(JSON.stringify(state.tps, null, 2), 'TP JSON copied'); });
+      $('resetTpBtn').addEventListener('click', function () { state.tps = DEFAULT_TPS.slice(); safeSet(KEY_TP, state.tps); renderTps(); toast('Defaults restored'); });
 
-      ['tpSearch', 'tpPolFilter', 'tpFormatFilter'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderTpTable);
-        document.getElementById(id).addEventListener('change', renderTpTable);
-      });
+      var cbs = document.querySelectorAll('.copy-snippet-btn');
+      for (var z = 0; z < cbs.length; z++) {
+        (function (cb) {
+          cb.addEventListener('click', function () {
+            var el = $(cb.getAttribute('data-copy'));
+            if (el) copyText(el.textContent, 'Copied!');
+          });
+        })(cbs[z]);
+      }
 
-      document.getElementById('exportTpBtn').addEventListener('click', () => {
-        copyText(JSON.stringify(state.tps, null, 2), 'Transponder list JSON copied!');
-      });
-      document.getElementById('resetTpBtn').addEventListener('click', () => {
-        state.tps = DEFAULT_TPS.slice();
-        safeWriteStorage(STORAGE_TPS_KEY, state.tps);
-        renderTpTable();
-        showToast('Default DD Free Dish transponders restored');
-      });
-
-      // --- COPY SNIPPET BUTTONS (webOS tab) ---
-      document.querySelectorAll('.copy-snippet-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-copy');
-          const el = document.getElementById(targetId);
-          if (el) copyText(el.textContent, 'Copied to clipboard!');
-        });
-      });
-
-      // --- INITIAL RENDER ---
-      renderCategoryPills();
-      renderChannelList();
-      updateDishCalc();
-      renderTpTable();
-      playChannelById(state.activeChannelId);
-      // Auto-sync full public India M3U list on startup if only starter list is present
+      // Init
+      renderCats();
+      renderChannels();
+      updateCalc();
+      renderTps();
+      playChannel(state.activeChannelId);
       if (state.channels.length <= STARTER_CHANNELS.length) {
-        loadM3uFromUrl(DEFAULT_INDIA_M3U, { silent: true });
+        loadM3u(DEFAULT_INDIA_M3U, true);
       }
     })();
   </script>
